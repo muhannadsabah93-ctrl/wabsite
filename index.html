@@ -116,6 +116,7 @@
         <span class="px-2.5 py-1 rounded-lg bg-[#127A7E] text-white font-extrabold">
           وضع التعديل المباشر نشط
         </span>
+        <span id="active-user-badge" class="px-2 py-1 rounded-lg bg-white/10 text-[#37B5BA] font-bold"></span>
         <span class="text-slate-200 font-semibold hidden sm:inline">
           انقر على أي نص أو صورة في الصفحة لتعديلها مباشرة، أو افتح لوحة الأقسام الكاملة.
         </span>
@@ -149,7 +150,7 @@
     </div>
   </footer>
 
-  <!-- Login Modal (Simple & Direct) -->
+  <!-- Login Modal -->
   <div id="cms-login-modal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5">
       <div class="flex items-center justify-between">
@@ -167,7 +168,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">رمز الدخول</label>
-          <input type="password" id="cms-login-pass" value="1234" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
+          <input type="password" id="cms-login-pass" value="admin1993" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
         </div>
         <p id="cms-login-error" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></p>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-sm transition cursor-pointer">
@@ -199,7 +200,7 @@
       <div id="elem-image-fields" class="hidden space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">رابط الصورة أو اسم الملف</label>
-          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
+          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://... أو اسم ملف الصورة" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
         </div>
         <div class="flex items-center gap-3">
           <label class="px-4 py-2 rounded-xl bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#127A7E]/50 text-[#37B5BA] text-xs font-bold cursor-pointer">
@@ -207,23 +208,23 @@
             <input type="file" accept="image/*" class="hidden" onchange="handleElementFilePick(event)" />
           </label>
         </div>
-        <div class="h-44 rounded-xl overflow-hidden bg-[#111519] border border-white/10">
-          <img id="elem-img-preview" src="" alt="Preview" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x300/111519/37B5BA?text=Image+Preview'" />
+        <div class="h-44 rounded-xl overflow-hidden bg-[#111519] border border-white/10 flex items-center justify-center">
+          <img id="elem-img-preview" src="" alt="Preview" class="w-full h-full object-cover" />
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeElementEditor()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300 cursor-pointer">إلغاء</button>
-        <button onclick="saveElementEditor()" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-extrabold text-white cursor-pointer">حفظ التعديل</button>
+        <button type="button" onclick="closeElementEditor()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300 cursor-pointer">إلغاء</button>
+        <button type="button" onclick="saveElementEditor()" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-extrabold text-white cursor-pointer">حفظ التعديل</button>
       </div>
     </div>
   </div>
 
-  <!-- Full Sections Drawer Modal (Add/Delete Services, Products, Projects, Tabs, Credentials) -->
+  <!-- Full Sections Drawer Modal (Add/Delete Services, Products, Projects, Tabs, Users, Credentials) -->
   <div id="sections-drawer-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-3xl bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 my-8 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات وبيانات الدخول</h3>
+        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين</h3>
         <button onclick="closeFullSectionsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
@@ -232,6 +233,7 @@
         <button onclick="switchDrawerTab('services')" id="dtab-services" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">إضافة / حذف خدمات</button>
         <button onclick="switchDrawerTab('products')" id="dtab-products" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">إضافة / حذف منتجات</button>
         <button onclick="switchDrawerTab('tabs')" id="dtab-tabs" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">تسمية وإظهار التبويبات</button>
+        <button onclick="switchDrawerTab('users')" id="dtab-users" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المسؤولون والمستخدمون</button>
         <button onclick="switchDrawerTab('auth')" id="dtab-auth" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">تغيير رمز الدخول</button>
       </div>
 
@@ -256,6 +258,13 @@
   </div>
 
   <script>
+    const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+        <rect width="800" height="500" fill="#111519"/>
+        <text x="400" y="250" fill="#37B5BA" font-family="sans-serif" font-size="24" font-weight="bold" text-anchor="middle" dominant-baseline="middle">AL-QALAB CONCRETE</text>
+      </svg>`
+    );
+
     function getOfficialLogoSVG(className = 'w-full h-full') {
       return `
         <svg viewBox="0 0 500 620" class="${className}" xmlns="http://www.w3.org/2000/svg">
@@ -270,9 +279,11 @@
       `;
     }
 
-    const KEY_DATA = 'alqalab_site_data_v4';
-    const KEY_AUTH = 'alqalab_site_auth_v4';
-    const KEY_SESSION = 'alqalab_site_logged_in_v4';
+    const KEY_DATA = 'alqalab_site_data_v5';
+    const KEY_AUTH = 'alqalab_site_auth_v5';
+    const KEY_USERS = 'alqalab_site_users_v5';
+    const KEY_SESSION = 'alqalab_site_logged_in_v5';
+    const KEY_CURRENT_USER = 'alqalab_site_current_user_v5';
 
     const DEFAULT_DATA = {
       brandNameAr: 'معامل القالب للكونكريت',
@@ -331,12 +342,33 @@
     };
 
     let siteData = null;
-    let authCreds = { username: 'admin', password: '1234' };
+    let authCreds = { username: 'admin', password: 'admin1993' };
+    let usersList = [
+      { id: 'u-main', name: 'المدير العام', username: 'admin', password: 'admin1993', role: 'مسؤول' }
+    ];
     let isLoggedIn = false;
+    let currentUser = null;
     let currentLang = 'ar';
     let currentTab = 'home';
     let pendingEdit = null;
     let activeDrawerTab = 'projects';
+
+    function syncMainAdminToUsers() {
+      const idx = usersList.findIndex(u => u.id === 'u-main' || u.username === 'admin');
+      if (idx >= 0) {
+        usersList[idx].username = authCreds.username;
+        usersList[idx].password = authCreds.password;
+      } else {
+        usersList.unshift({
+          id: 'u-main',
+          name: 'المدير العام',
+          username: authCreds.username,
+          password: authCreds.password,
+          role: 'مسؤول'
+        });
+      }
+      localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
+    }
 
     function initApp() {
       try {
@@ -345,6 +377,14 @@
           authCreds = savedAuth;
         }
       } catch (_) {}
+
+      try {
+        const savedUsers = JSON.parse(localStorage.getItem(KEY_USERS) || 'null');
+        if (Array.isArray(savedUsers) && savedUsers.length) {
+          usersList = savedUsers;
+        }
+      } catch (_) {}
+      syncMainAdminToUsers();
 
       try {
         const savedData = JSON.parse(localStorage.getItem(KEY_DATA) || 'null');
@@ -359,6 +399,14 @@
       }
 
       isLoggedIn = localStorage.getItem(KEY_SESSION) === 'true';
+      try {
+        currentUser = JSON.parse(localStorage.getItem(KEY_CURRENT_USER) || 'null');
+      } catch (_) {
+        currentUser = null;
+      }
+      if (isLoggedIn && !currentUser) {
+        currentUser = usersList[0] || { name: authCreds.username, username: authCreds.username, role: 'مسؤول' };
+      }
       renderAll();
     }
 
@@ -426,6 +474,10 @@
       document.body.classList.toggle('edit-mode-active', isLoggedIn);
       document.getElementById('live-admin-bar').classList.toggle('hidden', !isLoggedIn);
       document.getElementById('nav-cms-btn').textContent = isLoggedIn ? 'وضع التعديل' : 'لوحة التحكم';
+      const badge = document.getElementById('active-user-badge');
+      if (badge && isLoggedIn && currentUser) {
+        badge.textContent = `${currentUser.name || currentUser.username} (${currentUser.role || 'مستخدم'})`;
+      }
 
       if (currentTab === 'about') {
         main.innerHTML = `
@@ -453,7 +505,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
               ${siteData.services.map((s, idx) => `
                 <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-                  <img data-cms-editable onclick="editImageField('services[${idx}].image', 'صورة الخدمة')" src="${escapeHtml(s.image)}" alt="" class="w-full h-44 object-cover" onerror="this.src='https://placehold.co/600x360/181D22/37B5BA?text=Service'" />
+                  <img data-cms-editable onclick="editImageField('services[${idx}].image', 'صورة الخدمة')" src="${escapeHtml(s.image || FALLBACK_IMG)}" alt="" class="w-full h-44 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
                   <div class="p-5 space-y-2">
                     <h2 data-cms-editable onclick="editTextField('services[${idx}].titleAr', 'services[${idx}].titleEn', 'اسم الخدمة')" class="text-lg font-extrabold text-white">${escapeHtml(t(s.titleAr, s.titleEn))}</h2>
                     <p data-cms-editable onclick="editTextField('services[${idx}].descAr', 'services[${idx}].descEn', 'وصف الخدمة')" class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHtml(t(s.descAr, s.descEn))}</p>
@@ -473,7 +525,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               ${siteData.products.map((p, idx) => `
                 <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col sm:flex-row">
-                  <img data-cms-editable onclick="editImageField('products[${idx}].image', 'صورة المنتج')" src="${escapeHtml(p.image)}" alt="" class="w-full sm:w-44 h-44 sm:h-auto object-cover shrink-0" onerror="this.src='https://placehold.co/400x400/181D22/37B5BA?text=Product'" />
+                  <img data-cms-editable onclick="editImageField('products[${idx}].image', 'صورة المنتج')" src="${escapeHtml(p.image || FALLBACK_IMG)}" alt="" class="w-full sm:w-44 h-44 sm:h-auto object-cover shrink-0" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
                   <div class="p-5 space-y-2 flex-1">
                     <h2 data-cms-editable onclick="editTextField('products[${idx}].nameAr', 'products[${idx}].nameEn', 'اسم المنتج')" class="text-lg font-extrabold text-white">${escapeHtml(t(p.nameAr, p.nameEn))}</h2>
                     <p data-cms-editable onclick="editTextField('products[${idx}].descAr', 'products[${idx}].descEn', 'مواصفات المنتج')" class="text-xs sm:text-sm text-slate-300">${escapeHtml(t(p.descAr, p.descEn))}</p>
@@ -500,7 +552,7 @@
                 : `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     ${siteData.projects.map((prj, idx) => `
                       <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden">
-                        <img data-cms-editable onclick="editImageField('projects[${idx}].image', 'صورة المشروع')" src="${escapeHtml(prj.image || '23.jpg')}" alt="" class="w-full h-44 object-cover" onerror="this.src='https://placehold.co/600x360/181D22/37B5BA?text=Project'" />
+                        <img data-cms-editable onclick="editImageField('projects[${idx}].image', 'صورة المشروع')" src="${escapeHtml(prj.image || FALLBACK_IMG)}" alt="" class="w-full h-44 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
                         <div class="p-4 space-y-1.5">
                           <h2 data-cms-editable onclick="editTextField('projects[${idx}].titleAr', 'projects[${idx}].titleEn', 'اسم المشروع')" class="text-base font-extrabold text-white">${escapeHtml(t(prj.titleAr, prj.titleEn))}</h2>
                           <p class="text-xs text-[#37B5BA]">${escapeHtml(prj.locationAr || '')}</p>
@@ -522,7 +574,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               ${siteData.equipment.map((eq, idx) => `
                 <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden">
-                  <img data-cms-editable onclick="editImageField('equipment[${idx}].image', 'صورة المعدة')" src="${escapeHtml(eq.image)}" alt="" class="w-full h-48 object-cover" onerror="this.src='https://placehold.co/600x360/181D22/37B5BA?text=Equipment'" />
+                  <img data-cms-editable onclick="editImageField('equipment[${idx}].image', 'صورة المعدة')" src="${escapeHtml(eq.image || FALLBACK_IMG)}" alt="" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
                   <div class="p-5 space-y-2">
                     <h2 data-cms-editable onclick="editTextField('equipment[${idx}].titleAr', 'equipment[${idx}].titleEn', 'اسم المعدة')" class="text-lg font-extrabold text-white">${escapeHtml(t(eq.titleAr, eq.titleEn))}</h2>
                     <p data-cms-editable onclick="editTextField('equipment[${idx}].descAr', 'equipment[${idx}].descEn', 'وصف المعدة')" class="text-xs sm:text-sm text-slate-300">${escapeHtml(t(eq.descAr, eq.descEn))}</p>
@@ -601,7 +653,7 @@
 
             <div class="lg:col-span-5">
               <div class="rounded-3xl overflow-hidden border border-white/15 bg-[#181D22] shadow-2xl">
-                <img data-cms-editable onclick="editImageField('home.heroImage', 'صورة الواجهة الرئيسية')" src="${escapeHtml(siteData.home.heroImage)}" alt="Hero" class="w-full h-72 sm:h-96 object-cover" onerror="this.src='https://placehold.co/800x600/181D22/37B5BA?text=AL-QALAB+CONCRETE'" />
+                <img data-cms-editable onclick="editImageField('home.heroImage', 'صورة الواجهة الرئيسية')" src="${escapeHtml(siteData.home.heroImage || FALLBACK_IMG)}" alt="Hero" class="w-full h-72 sm:h-96 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
               </div>
             </div>
           </div>
@@ -628,22 +680,29 @@
       const p = document.getElementById('cms-login-pass').value;
       const err = document.getElementById('cms-login-error');
 
-      if (u === authCreds.username && p === authCreds.password) {
+      const matchedUser = usersList.find(item => item.username === u && item.password === p);
+      const isMainAdmin = (u === authCreds.username && p === authCreds.password);
+
+      if (matchedUser || isMainAdmin) {
         isLoggedIn = true;
+        currentUser = matchedUser || { name: authCreds.username, username: authCreds.username, role: 'مسؤول' };
         localStorage.setItem(KEY_SESSION, 'true');
+        localStorage.setItem(KEY_CURRENT_USER, JSON.stringify(currentUser));
         err.classList.add('hidden');
         closeLoginModal();
         renderPageContent();
-        showToast('تم الدخول بنجاح؛ يمكنك الآن تعديل أي نص أو صورة مباشرة.', 'success');
+        showToast(`أهلاً ${currentUser.name || currentUser.username}؛ يمكنك الآن تعديل أي نص أو صورة مباشرة.`, 'success');
       } else {
-        err.textContent = `بيانات الدخول غير صحيحة (المستخدم: ${authCreds.username} / الرمز: ${authCreds.password})`;
+        err.textContent = 'بيانات الدخول غير صحيحة. تأكد من اسم المستخدم وكلمة المرور.';
         err.classList.remove('hidden');
       }
     }
 
     function logoutCms() {
       isLoggedIn = false;
+      currentUser = null;
       localStorage.removeItem(KEY_SESSION);
+      localStorage.removeItem(KEY_CURRENT_USER);
       renderPageContent();
       showToast('تم الخروج من وضع التعديل.', 'info');
     }
@@ -679,13 +738,21 @@
       document.getElementById('elem-modal-title').textContent = `تغيير الصورة: ${label}`;
       document.getElementById('elem-text-fields').classList.add('hidden');
       document.getElementById('elem-image-fields').classList.remove('hidden');
-      document.getElementById('elem-img-url').value = curVal;
-      document.getElementById('elem-img-preview').src = curVal;
+      const inputEl = document.getElementById('elem-img-url');
+      inputEl.value = curVal;
+      updateElementImgPreview(curVal);
       document.getElementById('element-editor-modal').classList.remove('hidden');
+      setTimeout(() => inputEl.focus(), 50);
     }
 
     function updateElementImgPreview(val) {
-      document.getElementById('elem-img-preview').src = val;
+      const img = document.getElementById('elem-img-preview');
+      const trimmed = (val || '').trim();
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = FALLBACK_IMG;
+      };
+      img.src = trimmed || FALLBACK_IMG;
     }
 
     function handleElementFilePick(e) {
@@ -694,7 +761,7 @@
       const reader = new FileReader();
       reader.onload = ev => {
         document.getElementById('elem-img-url').value = ev.target.result;
-        document.getElementById('elem-img-preview').src = ev.target.result;
+        updateElementImgPreview(ev.target.result);
       };
       reader.readAsDataURL(file);
     }
@@ -710,14 +777,24 @@
         setByPath(siteData, pendingEdit.pathAr, document.getElementById('elem-val-ar').value);
         setByPath(siteData, pendingEdit.pathEn, document.getElementById('elem-val-en').value);
       } else if (pendingEdit.type === 'image') {
-        setByPath(siteData, pendingEdit.pathImg, document.getElementById('elem-img-url').value.trim());
+        const rawUrl = document.getElementById('elem-img-url').value.trim();
+        if (!rawUrl) {
+          showToast('يرجى إدخال رابط الصورة أو اختيار ملف.', 'error');
+          return;
+        }
+        setByPath(siteData, pendingEdit.pathImg, rawUrl);
       }
       publishChangesNow();
       closeElementEditor();
     }
 
     function publishChangesNow() {
-      localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
+      try {
+        localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
+      } catch (err) {
+        showToast('تعذر الحفظ؛ قد يكون حجم الصورة المرفوعة كبيراً جداً على التخزين المحلي.', 'error');
+        return;
+      }
       renderAll();
       showToast('تم حفظ ونشر التعديلات.', 'success');
     }
@@ -734,7 +811,7 @@
 
     function switchDrawerTab(tab) {
       activeDrawerTab = tab;
-      ['projects', 'services', 'products', 'tabs', 'auth'].forEach(k => {
+      ['projects', 'services', 'products', 'tabs', 'users', 'auth'].forEach(k => {
         const btn = document.getElementById('dtab-' + k);
         if (btn) btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${k === tab ? 'bg-[#127A7E] text-white' : 'bg-white/5 text-slate-300'}`;
       });
@@ -814,16 +891,83 @@
             `).join('')}
           </div>
         `;
+      } else if (tab === 'users') {
+        area.innerHTML = `
+          <form onsubmit="addCmsUser(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
+            <div class="text-xs font-extrabold text-[#37B5BA]">إضافة مسؤول أو مستخدم جديد</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="new-usr-name" required placeholder="الاسم الكامل للمستخدم" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
+              <input type="text" id="new-usr-username" required placeholder="اسم المستخدم (للدخول)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="new-usr-pass" required placeholder="كلمة المرور" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
+              <select id="new-usr-role" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs">
+                <option value="مسؤول">مسؤول</option>
+                <option value="محرر">محرر</option>
+              </select>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">+ إضافة مستخدم</button>
+          </form>
+
+          <div class="space-y-2">
+            ${usersList.map((u, i) => `
+              <div class="flex items-center justify-between gap-2 bg-[#12161A] border border-white/10 rounded-xl px-4 py-2.5 text-xs">
+                <div class="space-y-0.5">
+                  <div class="font-bold text-white">${escapeHtml(u.name || u.username)} <span class="text-[#37B5BA]">(${escapeHtml(u.role || 'مسؤول')})</span></div>
+                  <div class="text-slate-400">المستخدم: <span class="text-slate-200">${escapeHtml(u.username)}</span> • الرمز: <span class="text-slate-200">${escapeHtml(u.password)}</span></div>
+                </div>
+                ${
+                  u.id === 'u-main' || i === 0
+                    ? `<span class="text-[11px] text-slate-500 font-bold">حساب رئيسي</span>`
+                    : `<button onclick="deleteCmsUser(${i})" class="text-rose-400 font-bold cursor-pointer">حذف</button>`
+                }
+              </div>
+            `).join('')}
+          </div>
+        `;
       } else if (tab === 'auth') {
         area.innerHTML = `
           <form onsubmit="saveNewAuth(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
-            <div class="text-xs font-extrabold text-[#37B5BA]">تحديث اسم المستخدم ورمز الدخول</div>
+            <div class="text-xs font-extrabold text-[#37B5BA]">تحديث اسم المستخدم ورمز الدخول الرئيسي</div>
             <input type="text" id="auth-new-user" value="${escapeHtml(authCreds.username)}" required class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             <input type="text" id="auth-new-pass" value="${escapeHtml(authCreds.password)}" required class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">حفظ بيانات الدخول</button>
           </form>
         `;
       }
+    }
+
+    function addCmsUser(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-usr-name').value.trim();
+      const username = document.getElementById('new-usr-username').value.trim();
+      const password = document.getElementById('new-usr-pass').value;
+      const role = document.getElementById('new-usr-role').value;
+
+      if (!username || !password) return;
+      if (usersList.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast('اسم المستخدم موجود مسبقاً.', 'error');
+        return;
+      }
+
+      usersList.push({
+        id: 'u-' + Date.now(),
+        name: name || username,
+        username,
+        password,
+        role
+      });
+      localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
+      showToast('تمت إضافة المستخدم بنجاح.', 'success');
+      switchDrawerTab('users');
+    }
+
+    function deleteCmsUser(idx) {
+      if (idx === 0 || usersList[idx]?.id === 'u-main') return;
+      usersList.splice(idx, 1);
+      localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
+      showToast('تم حذف المستخدم.', 'info');
+      switchDrawerTab('users');
     }
 
     function addProjectItem(e) {
@@ -887,9 +1031,10 @@
       e.preventDefault();
       authCreds = {
         username: document.getElementById('auth-new-user').value.trim() || 'admin',
-        password: document.getElementById('auth-new-pass').value.trim() || '1234'
+        password: document.getElementById('auth-new-pass').value || 'admin1993'
       };
       localStorage.setItem(KEY_AUTH, JSON.stringify(authCreds));
+      syncMainAdminToUsers();
       showToast('تم حفظ اسم المستخدم ورمز الدخول الجديد.', 'success');
     }
 
