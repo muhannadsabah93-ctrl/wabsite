@@ -114,15 +114,15 @@
           وضع التعديل المباشر نشط
         </span>
         <span id="active-user-badge" class="px-2 py-1 rounded-lg bg-white/10 text-[#37B5BA] font-bold"></span>
-        <span id="gh-status-badge" class="px-2 py-1 rounded-lg bg-white/5 text-slate-300 font-bold">GitHub: غير متصل</span>
+        <span id="fb-status-badge" class="px-2 py-1 rounded-lg bg-white/5 text-slate-300 font-bold">Firebase: غير متصل</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="openFullSectionsDrawer()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer">
-          إدارة الأقسام والمستخدمين و GitHub
+          إدارة الأقسام والمستخدمين و Firebase
         </button>
         <button onclick="publishChangesNow(true)" class="px-3.5 py-1.5 rounded-lg bg-[#179499] hover:bg-[#1FB0B6] text-white font-extrabold cursor-pointer">
-          حفظ ونشر التعديلات
+          حفظ ومزامنة Firebase
         </button>
         <button onclick="logoutCms()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold cursor-pointer">
           خروج
@@ -194,12 +194,12 @@
 
       <div id="elem-image-fields" class="hidden space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">رابط الصورة أو مسارها في المستودع</label>
-          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://... أو uploads/photo.jpg" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
+          <label class="block text-xs font-bold text-slate-300 mb-1">رابط الصورة</label>
+          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <label class="px-4 py-2 rounded-xl bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#127A7E]/50 text-[#37B5BA] text-xs font-bold cursor-pointer">
-            اختيار صورة ورفعها إلى GitHub
+            اختيار صورة من الجهاز
             <input type="file" accept="image/*" class="hidden" onchange="handleElementFilePick(event)" />
           </label>
           <span id="elem-upload-status" class="text-[11px] text-slate-300"></span>
@@ -211,7 +211,7 @@
 
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeElementEditor()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300 cursor-pointer">إلغاء</button>
-        <button type="button" id="elem-save-btn" onclick="saveElementEditor()" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-extrabold text-white cursor-pointer">حفظ التعديل</button>
+        <button type="button" id="elem-save-btn" onclick="saveElementEditor()" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-extrabold text-white cursor-pointer">تطبيق التعديل</button>
       </div>
     </div>
   </div>
@@ -220,7 +220,7 @@
   <div id="sections-drawer-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-3xl bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 my-8 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين و GitHub</h3>
+        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين و Firebase</h3>
         <button type="button" onclick="closeFullSectionsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
@@ -230,7 +230,7 @@
         <button onclick="switchDrawerTab('products')" id="dtab-products" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المنتجات</button>
         <button onclick="switchDrawerTab('tabs')" id="dtab-tabs" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">التبويبات</button>
         <button onclick="switchDrawerTab('users')" id="dtab-users" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المسؤولون والمستخدمون</button>
-        <button onclick="switchDrawerTab('github')" id="dtab-github" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">ربط GitHub API</button>
+        <button onclick="switchDrawerTab('firebase')" id="dtab-firebase" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">إعدادات Firebase</button>
         <button onclick="switchDrawerTab('auth')" id="dtab-auth" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">رمز الدخول</button>
       </div>
 
@@ -254,7 +254,12 @@
     </div>
   </div>
 
-  <script>
+  <!-- Firebase Modular SDK (v11) -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue, off } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+
     const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
         <rect width="800" height="500" fill="#111519"/>
@@ -281,7 +286,7 @@
     const KEY_USERS = 'alqalab_site_users_v7';
     const KEY_SESSION = 'alqalab_site_logged_in_v7';
     const KEY_CURRENT_USER = 'alqalab_site_current_user_v7';
-    const KEY_GH_CONFIG = 'alqalab_github_config_v7';
+    const KEY_FB_CONFIG = 'alqalab_firebase_sdk_config_v1';
 
     const DEFAULT_DATA = {
       brandNameAr: 'معامل القالب للكونكريت',
@@ -339,26 +344,36 @@
       }
     };
 
+    const DEFAULT_FB_CONFIG = {
+      enabled: true,
+      apiKey: 'AIzaSyBNKTa4qy-VmyTEp9z14UM525cYZfM7W-M',
+      authDomain: 'wabsite-10038.firebaseapp.com',
+      databaseURL: 'https://wabsite-10038-default-rtdb.firebaseio.com',
+      projectId: 'wabsite-10038',
+      storageBucket: 'wabsite-10038.firebasestorage.app',
+      messagingSenderId: '249770580224',
+      appId: '1:249770580224:web:bb528ec141612c05967be5',
+      measurementId: 'G-JK00M9LNKK',
+      dbPath: 'alqalab_cms/siteData'
+    };
+
     let siteData = null;
     let authCreds = { username: 'admin', password: 'admin1993' };
     let usersList = [
       { id: 'u-main', name: 'المدير العام', username: 'admin', password: 'admin1993', role: 'مسؤول' }
     ];
-    let ghConfig = {
-      enabled: false,
-      owner: '',
-      repo: '',
-      branch: 'main',
-      folder: 'uploads',
-      dataFile: 'cms-data.json',
-      token: ''
-    };
+
+    let fbConfig = Object.assign({}, DEFAULT_FB_CONFIG);
+
+    let firebaseApp = null;
+    let firebaseDb = null;
+    let activeDbRef = null;
+
     let isLoggedIn = false;
     let currentUser = null;
     let currentLang = 'ar';
     let currentTab = 'home';
     let pendingEdit = null;
-    let pendingUploadFile = null;
     let pendingPreviewDataUrl = '';
     let activeDrawerTab = 'projects';
 
@@ -371,20 +386,106 @@
       }
     });
 
-    function isGitHubConfigured() {
-      return Boolean(ghConfig.enabled && ghConfig.owner && ghConfig.repo && ghConfig.token);
+    function isFirebaseConfigured() {
+      return Boolean(fbConfig.enabled && fbConfig.databaseURL && fbConfig.projectId);
     }
 
-    function updateGitHubBadge() {
-      const el = document.getElementById('gh-status-badge');
+    function updateFirebaseBadge() {
+      const el = document.getElementById('fb-status-badge');
       if (!el) return;
-      if (isGitHubConfigured()) {
-        el.textContent = `GitHub متصل: ${ghConfig.owner}/${ghConfig.repo}`;
+      if (isFirebaseConfigured() && firebaseDb) {
+        el.textContent = `Firebase متصل: ${fbConfig.projectId}`;
         el.className = 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold';
       } else {
-        el.textContent = 'GitHub: محلي فقط';
+        el.textContent = 'Firebase: غير متصل (محلي)';
         el.className = 'px-2 py-1 rounded-lg bg-white/5 text-slate-300 font-bold';
       }
+    }
+
+    function normalizeSiteData(raw) {
+      const merged = Object.assign({}, DEFAULT_DATA, raw || {});
+      merged.home = Object.assign({}, DEFAULT_DATA.home, (raw && raw.home) || {});
+      merged.about = Object.assign({}, DEFAULT_DATA.about, (raw && raw.about) || {});
+      merged.quality = Object.assign({}, DEFAULT_DATA.quality, (raw && raw.quality) || {});
+      merged.contact = Object.assign({}, DEFAULT_DATA.contact, (raw && raw.contact) || {});
+      merged.services = Array.isArray(merged.services) ? merged.services : DEFAULT_DATA.services;
+      merged.products = Array.isArray(merged.products) ? merged.products : DEFAULT_DATA.products;
+      merged.projects = Array.isArray(merged.projects) ? merged.projects : [];
+      merged.equipment = Array.isArray(merged.equipment) ? merged.equipment : DEFAULT_DATA.equipment;
+      if (!Array.isArray(merged.tabs) || !merged.tabs.length) merged.tabs = DEFAULT_DATA.tabs;
+      return merged;
+    }
+
+    async function connectFirebaseRealtime() {
+      if (activeDbRef) {
+        try { off(activeDbRef); } catch (_) {}
+        activeDbRef = null;
+      }
+      firebaseDb = null;
+
+      if (!isFirebaseConfigured()) {
+        updateFirebaseBadge();
+        return false;
+      }
+
+      try {
+        const existingApps = getApps();
+        for (const app of existingApps) {
+          await deleteApp(app);
+        }
+
+        const appConfig = {
+          apiKey: fbConfig.apiKey,
+          authDomain: fbConfig.authDomain,
+          databaseURL: fbConfig.databaseURL,
+          projectId: fbConfig.projectId,
+          storageBucket: fbConfig.storageBucket,
+          messagingSenderId: fbConfig.messagingSenderId,
+          appId: fbConfig.appId
+        };
+        if (fbConfig.measurementId) {
+          appConfig.measurementId = fbConfig.measurementId;
+        }
+
+        firebaseApp = initializeApp(appConfig);
+        try {
+          if (fbConfig.measurementId && typeof window !== 'undefined') {
+            getAnalytics(firebaseApp);
+          }
+        } catch (_) {}
+
+        firebaseDb = getDatabase(firebaseApp);
+        const cleanPath = (fbConfig.dbPath || 'alqalab_cms/siteData').replace(/^\/+|\/+$/g, '');
+        activeDbRef = ref(firebaseDb, cleanPath);
+
+        onValue(activeDbRef, (snapshot) => {
+          const val = snapshot.val();
+          if (val && typeof val === 'object') {
+            siteData = normalizeSiteData(val);
+            localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
+            renderAll();
+          }
+        });
+
+        updateFirebaseBadge();
+        return true;
+      } catch (err) {
+        firebaseDb = null;
+        updateFirebaseBadge();
+        console.error('Firebase connection error:', err);
+        return false;
+      }
+    }
+
+    async function saveDataToFirebase(payloadObj) {
+      if (!firebaseDb) {
+        const connected = await connectFirebaseRealtime();
+        if (!connected || !firebaseDb) {
+          throw new Error('تعذر تهيئة اتصال Firebase. تحقق من إعدادات المشروع.');
+        }
+      }
+      const cleanPath = (fbConfig.dbPath || 'alqalab_cms/siteData').replace(/^\/+|\/+$/g, '');
+      await set(ref(firebaseDb, cleanPath), payloadObj);
     }
 
     function syncMainAdminToUsers() {
@@ -404,32 +505,12 @@
       localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
     }
 
-    async function loadRemoteCmsDataIfAvailable() {
-      if (!ghConfig.owner || !ghConfig.repo) return;
-      const branch = ghConfig.branch || 'main';
-      const dataFile = ghConfig.dataFile || 'cms-data.json';
-      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/${encodeURIComponent(branch)}/${dataFile.replace(/^\/+/, '')}?t=${Date.now()}`;
+    async function initApp() {
       try {
-        const res = await fetch(rawUrl);
-        if (!res.ok) return;
-        const remote = await res.json();
-        if (remote && typeof remote === 'object') {
-          siteData = Object.assign({}, DEFAULT_DATA, remote);
-          siteData.home = Object.assign({}, DEFAULT_DATA.home, remote.home || {});
-          siteData.about = Object.assign({}, DEFAULT_DATA.about, remote.about || {});
-          siteData.quality = Object.assign({}, DEFAULT_DATA.quality, remote.quality || {});
-          siteData.contact = Object.assign({}, DEFAULT_DATA.contact, remote.contact || {});
-          if (!Array.isArray(siteData.tabs) || !siteData.tabs.length) siteData.tabs = DEFAULT_DATA.tabs;
-          localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
-          renderAll();
+        const savedFb = JSON.parse(localStorage.getItem(KEY_FB_CONFIG) || 'null');
+        if (savedFb && savedFb.apiKey) {
+          fbConfig = Object.assign({}, DEFAULT_FB_CONFIG, savedFb);
         }
-      } catch (_) {}
-    }
-
-    function initApp() {
-      try {
-        const savedGh = JSON.parse(localStorage.getItem(KEY_GH_CONFIG) || 'null');
-        if (savedGh) ghConfig = Object.assign({}, ghConfig, savedGh);
       } catch (_) {}
 
       try {
@@ -449,12 +530,7 @@
 
       try {
         const savedData = JSON.parse(localStorage.getItem(KEY_DATA) || 'null');
-        siteData = savedData ? Object.assign({}, DEFAULT_DATA, savedData) : JSON.parse(JSON.stringify(DEFAULT_DATA));
-        siteData.home = Object.assign({}, DEFAULT_DATA.home, (savedData && savedData.home) || {});
-        siteData.about = Object.assign({}, DEFAULT_DATA.about, (savedData && savedData.about) || {});
-        siteData.quality = Object.assign({}, DEFAULT_DATA.quality, (savedData && savedData.quality) || {});
-        siteData.contact = Object.assign({}, DEFAULT_DATA.contact, (savedData && savedData.contact) || {});
-        if (!Array.isArray(siteData.tabs) || !siteData.tabs.length) siteData.tabs = DEFAULT_DATA.tabs;
+        siteData = savedData ? normalizeSiteData(savedData) : JSON.parse(JSON.stringify(DEFAULT_DATA));
       } catch (_) {
         siteData = JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
@@ -470,7 +546,7 @@
       }
 
       renderAll();
-      loadRemoteCmsDataIfAvailable();
+      await connectFirebaseRealtime();
     }
 
     function t(ar, en) {
@@ -537,7 +613,7 @@
       document.body.classList.toggle('edit-mode-active', isLoggedIn);
       document.getElementById('live-admin-bar').classList.toggle('hidden', !isLoggedIn);
       document.getElementById('nav-cms-btn').textContent = isLoggedIn ? 'وضع التعديل' : 'لوحة التحكم';
-      updateGitHubBadge();
+      updateFirebaseBadge();
 
       const badge = document.getElementById('active-user-badge');
       if (badge && isLoggedIn && currentUser) {
@@ -788,7 +864,6 @@
     function editTextField(pathAr, pathEn, label) {
       if (!isLoggedIn) return;
       pendingEdit = { type: 'text', pathAr, pathEn };
-      pendingUploadFile = null;
       pendingPreviewDataUrl = '';
       document.getElementById('elem-modal-title').textContent = `تعديل: ${label}`;
       document.getElementById('elem-text-fields').classList.remove('hidden');
@@ -801,7 +876,6 @@
     function editImageField(pathImg, label) {
       if (!isLoggedIn) return;
       pendingEdit = { type: 'image', pathImg };
-      pendingUploadFile = null;
       pendingPreviewDataUrl = '';
       document.getElementById('elem-upload-status').textContent = '';
       const curVal = getByPath(siteData, pathImg) || '';
@@ -827,99 +901,27 @@
     function handleElementFilePick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      if (file.size > 4 * 1024 * 1024) {
-        showToast('حجم الصورة كبير (أكبر من 4MB)؛ اختر صورة أصغر لتفادي تعليق المتصفح.', 'error');
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('حجم الصورة أكبر من 1.5MB؛ يُفضّل ضغطها أو استخدام رابط مباشر.', 'error');
         return;
       }
-      pendingUploadFile = file;
       const reader = new FileReader();
       reader.onload = ev => {
         pendingPreviewDataUrl = ev.target.result || '';
+        document.getElementById('elem-img-url').value = pendingPreviewDataUrl;
         updateElementImgPreview(pendingPreviewDataUrl);
-        if (isGitHubConfigured()) {
-          const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
-          const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-          document.getElementById('elem-img-url').value = `${cleanFolder}/${safeName}`;
-          document.getElementById('elem-upload-status').textContent = 'سيتم رفع الصورة إلى GitHub عند الضغط على حفظ';
-        } else {
-          document.getElementById('elem-upload-status').textContent = 'GitHub غير مفعّل؛ أدخل رابط صورة أو فعّل GitHub API';
-        }
+        document.getElementById('elem-upload-status').textContent = 'تم تحميل الصورة وجاهزة للتطبيق';
       };
       reader.readAsDataURL(file);
-    }
-
-    function fileToBase64Content(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || '');
-          const base64 = result.split(',')[1] || '';
-          resolve(base64);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      return btoa(bin);
-    }
-
-    async function upsertFileToGitHub(repoPath, base64Content, commitMessage) {
-      const owner = encodeURIComponent(ghConfig.owner.trim());
-      const repo = encodeURIComponent(ghConfig.repo.trim());
-      const cleanPath = repoPath.replace(/^\/+/, '');
-      const branch = ghConfig.branch.trim() || 'main';
-      const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
-      const headers = {
-        'Authorization': `Bearer ${ghConfig.token.trim()}`,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      };
-
-      let sha = undefined;
-      const checkRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
-      if (checkRes.ok) {
-        const existing = await checkRes.json();
-        if (existing && existing.sha) sha = existing.sha;
-      }
-
-      const body = {
-        message: commitMessage,
-        content: base64Content,
-        branch
-      };
-      if (sha) body.sha = sha;
-
-      const putRes = await fetch(apiBase, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify(body)
-      });
-
-      if (!putRes.ok) {
-        const errJson = await putRes.json().catch(() => ({}));
-        throw new Error(errJson.message || `GitHub API Error (${putRes.status})`);
-      }
-
-      const data = await putRes.json();
-      const rawUrl = (data && data.content && data.content.download_url)
-        ? data.content.download_url
-        : `https://raw.githubusercontent.com/${ghConfig.owner.trim()}/${ghConfig.repo.trim()}/${encodeURIComponent(branch)}/${cleanPath}`;
-      return { rawUrl, path: cleanPath };
     }
 
     function closeElementEditor() {
       const saveBtn = document.getElementById('elem-save-btn');
       if (saveBtn) {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'حفظ التعديل';
+        saveBtn.textContent = 'تطبيق التعديل';
       }
       pendingEdit = null;
-      pendingUploadFile = null;
       pendingPreviewDataUrl = '';
       document.getElementById('element-editor-modal').classList.add('hidden');
     }
@@ -928,44 +930,33 @@
       if (!pendingEdit) return;
       const saveBtn = document.getElementById('elem-save-btn');
       saveBtn.disabled = true;
-      saveBtn.textContent = 'جاري الحفظ...';
+      saveBtn.textContent = 'جاري التطبيق...';
 
       try {
         if (pendingEdit.type === 'text') {
           setByPath(siteData, pendingEdit.pathAr, document.getElementById('elem-val-ar').value);
           setByPath(siteData, pendingEdit.pathEn, document.getElementById('elem-val-en').value);
-          await publishChangesNow(true);
-          closeElementEditor();
         } else if (pendingEdit.type === 'image') {
-          let finalImageValue = document.getElementById('elem-img-url').value.trim();
-
-          if (pendingUploadFile && isGitHubConfigured()) {
-            const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
-            const fileName = finalImageValue.includes('/') ? finalImageValue.split('/').pop() : `${Date.now()}-${pendingUploadFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-            const repoPath = `${cleanFolder}/${fileName}`;
-            const base64 = await fileToBase64Content(pendingUploadFile);
-            const uploaded = await upsertFileToGitHub(repoPath, base64, `Upload image: ${repoPath}`);
-            finalImageValue = `${uploaded.rawUrl}?v=${Date.now()}`;
-            showToast('تم رفع الصورة إلى GitHub بنجاح.', 'success');
-          } else if (!finalImageValue) {
-            showToast('يرجى إدخال رابط الصورة أو تفعيل GitHub API لرفع الملف.', 'error');
+          const finalImageValue = (document.getElementById('elem-img-url').value || pendingPreviewDataUrl || '').trim();
+          if (!finalImageValue) {
+            showToast('يرجى إدخال رابط الصورة أو اختيار صورة من الجهاز.', 'error');
             saveBtn.disabled = false;
-            saveBtn.textContent = 'حفظ التعديل';
+            saveBtn.textContent = 'تطبيق التعديل';
             return;
           }
-
           setByPath(siteData, pendingEdit.pathImg, finalImageValue);
-          await publishChangesNow(true);
-          closeElementEditor();
         }
+
+        await publishChangesNow(isFirebaseConfigured());
+        closeElementEditor();
       } catch (err) {
-        showToast(`خطأ أثناء الحفظ: ${err.message}`, 'error');
+        showToast(`حدث خطأ: ${err.message}`, 'error');
         saveBtn.disabled = false;
-        saveBtn.textContent = 'حفظ التعديل';
+        saveBtn.textContent = 'تطبيق التعديل';
       }
     }
 
-    async function publishChangesNow(syncRemote = false) {
+    async function publishChangesNow(syncFirebase = false) {
       try {
         localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
       } catch (err) {
@@ -974,14 +965,12 @@
       }
       renderAll();
 
-      if (syncRemote && isGitHubConfigured()) {
+      if (syncFirebase && isFirebaseConfigured()) {
         try {
-          const dataFile = (ghConfig.dataFile || 'cms-data.json').replace(/^\/+/, '');
-          const b64 = utf8ToBase64(JSON.stringify(siteData, null, 2));
-          await upsertFileToGitHub(dataFile, b64, `Update CMS data (${dataFile})`);
-          showToast('تم الحفظ ونشر التحديثات في GitHub.', 'success');
+          await saveDataToFirebase(siteData);
+          showToast('تم الحفظ ومزامنة البيانات مع Firebase بنجاح.', 'success');
         } catch (err) {
-          showToast(`تم الحفظ محلياً فقط، خطأ GitHub: ${err.message}`, 'error');
+          showToast(`تم الحفظ محلياً فقط، خطأ Firebase: ${err.message}`, 'error');
         }
       } else {
         showToast('تم حفظ التعديلات محلياً.', 'success');
@@ -1000,7 +989,7 @@
 
     function switchDrawerTab(tab) {
       activeDrawerTab = tab;
-      ['projects', 'services', 'products', 'tabs', 'users', 'github', 'auth'].forEach(k => {
+      ['projects', 'services', 'products', 'tabs', 'users', 'firebase', 'auth'].forEach(k => {
         const btn = document.getElementById('dtab-' + k);
         if (btn) btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${k === tab ? 'bg-[#127A7E] text-white' : 'bg-white/5 text-slate-300'}`;
       });
@@ -1015,7 +1004,7 @@
               <input type="text" id="new-prj-ar" required placeholder="اسم المشروع (عربي)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
               <input type="text" id="new-prj-loc" placeholder="الموقع" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             </div>
-            <input type="text" id="new-prj-img" placeholder="رابط الصورة أو مسارها (مثال: uploads/project1.jpg)" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
+            <input type="text" id="new-prj-img" placeholder="رابط الصورة (مثال: https://...)" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             <input type="text" id="new-prj-desc" placeholder="وصف المشروع" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">+ إضافة</button>
           </form>
@@ -1072,7 +1061,7 @@
             ${siteData.tabs.map((tb, i) => `
               <div class="flex items-center justify-between gap-2 bg-[#12161A] border border-white/10 rounded-xl p-3 text-xs">
                 <div class="flex items-center gap-2 flex-1">
-                  <input type="checkbox" ${tb.visible ? 'checked' : ''} onchange="siteData.tabs[${i}].visible = this.checked; publishChangesNow(true);" class="w-4 h-4 accent-[#127A7E]" />
+                  <input type="checkbox" ${tb.visible ? 'checked' : ''} onchange="siteData.tabs[${i}].visible = this.checked; publishChangesNow(isFirebaseConfigured());" class="w-4 h-4 accent-[#127A7E]" />
                   <input type="text" id="tab-edit-ar-${i}" value="${escapeHtml(tb.labelAr)}" class="px-2.5 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white font-bold flex-1" />
                 </div>
                 <button onclick="saveSingleTabLabel(${i})" class="px-3 py-1.5 rounded-lg bg-[#127A7E] text-white font-bold cursor-pointer">حفظ</button>
@@ -1114,47 +1103,62 @@
             `).join('')}
           </div>
         `;
-      } else if (tab === 'github') {
+      } else if (tab === 'firebase') {
         area.innerHTML = `
-          <form onsubmit="saveGitHubConfig(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3 text-xs">
+          <form onsubmit="saveFirebaseConfig(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3 text-xs">
             <div class="flex items-center justify-between">
-              <span class="font-extrabold text-[#37B5BA]">إعدادات GitHub API لرفع الصور والمزامنة</span>
+              <span class="font-extrabold text-[#37B5BA]">إعدادات Firebase SDK (wabsite-10038)</span>
               <label class="inline-flex items-center gap-2 font-bold text-white cursor-pointer">
-                <input type="checkbox" id="gh-enabled" ${ghConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-[#127A7E]" />
-                تفعيل الرفع التلقائي إلى GitHub
+                <input type="checkbox" id="fb-enabled" ${fbConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-[#127A7E]" />
+                تفعيل الاتصال والمزامنة الفورية
               </label>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">Owner (اسم الحساب)</label>
-                <input type="text" id="gh-owner" value="${escapeHtml(ghConfig.owner)}" required placeholder="username" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">Repo (اسم المستودع)</label>
-                <input type="text" id="gh-repo" value="${escapeHtml(ghConfig.repo)}" required placeholder="wabsite" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-              <div>
-                <label class="block text-slate-300 font-bold mb-1">Branch (الفرع)</label>
-                <input type="text" id="gh-branch" value="${escapeHtml(ghConfig.branch || 'main')}" required placeholder="main" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
-              </div>
-            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-slate-300 font-bold mb-1">مجلد حفظ الصور في المستودع</label>
-                <input type="text" id="gh-folder" value="${escapeHtml(ghConfig.folder || 'uploads')}" placeholder="uploads" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                <label class="block text-slate-300 font-bold mb-1">API Key</label>
+                <input type="text" id="fb-apikey" value="${escapeHtml(fbConfig.apiKey)}" required class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
               </div>
               <div>
-                <label class="block text-slate-300 font-bold mb-1">ملف البيانات المشترك (JSON)</label>
-                <input type="text" id="gh-datafile" value="${escapeHtml(ghConfig.dataFile || 'cms-data.json')}" placeholder="cms-data.json" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                <label class="block text-slate-300 font-bold mb-1">Project ID</label>
+                <input type="text" id="fb-projectid" value="${escapeHtml(fbConfig.projectId)}" required class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
               </div>
             </div>
+
             <div>
-              <label class="block text-slate-300 font-bold mb-1">GitHub Personal Access Token (صلاحية Contents: Read & Write)</label>
-              <input type="password" id="gh-token" value="${escapeHtml(ghConfig.token)}" required placeholder="github_pat_..." class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              <label class="block text-slate-300 font-bold mb-1">Database URL</label>
+              <input type="url" id="fb-dburl" value="${escapeHtml(fbConfig.databaseURL)}" required class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Auth Domain</label>
+                <input type="text" id="fb-authdomain" value="${escapeHtml(fbConfig.authDomain)}" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">App ID</label>
+                <input type="text" id="fb-appid" value="${escapeHtml(fbConfig.appId)}" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Storage Bucket</label>
+                <input type="text" id="fb-bucket" value="${escapeHtml(fbConfig.storageBucket)}" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Measurement ID</label>
+                <input type="text" id="fb-mid" value="${escapeHtml(fbConfig.measurementId)}" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">مسار البيانات في القاعدة</label>
+                <input type="text" id="fb-dbpath" value="${escapeHtml(fbConfig.dbPath || 'alqalab_cms/siteData')}" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" dir="ltr" />
+              </div>
+            </div>
+
             <div class="flex flex-wrap gap-2 pt-1">
-              <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer">حفظ إعدادات GitHub</button>
-              <button type="button" onclick="testGitHubConnection()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer">اختبار الاتصال</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer">حفظ الإعدادات والاتصال</button>
+              <button type="button" onclick="testFirebaseConnection()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer">اختبار ورفع البيانات الآن</button>
             </div>
           </form>
         `;
@@ -1170,41 +1174,43 @@
       }
     }
 
-    function saveGitHubConfig(e) {
-      e.preventDefault();
-      ghConfig = {
-        enabled: document.getElementById('gh-enabled').checked,
-        owner: document.getElementById('gh-owner').value.trim(),
-        repo: document.getElementById('gh-repo').value.trim(),
-        branch: document.getElementById('gh-branch').value.trim() || 'main',
-        folder: document.getElementById('gh-folder').value.trim() || 'uploads',
-        dataFile: document.getElementById('gh-datafile').value.trim() || 'cms-data.json',
-        token: document.getElementById('gh-token').value.trim()
+    function readFirebaseFormValues(forceEnabled = null) {
+      return {
+        enabled: forceEnabled !== null ? forceEnabled : document.getElementById('fb-enabled').checked,
+        apiKey: document.getElementById('fb-apikey').value.trim(),
+        projectId: document.getElementById('fb-projectid').value.trim(),
+        databaseURL: document.getElementById('fb-dburl').value.trim().replace(/\/+$/, ''),
+        authDomain: document.getElementById('fb-authdomain').value.trim(),
+        appId: document.getElementById('fb-appid').value.trim(),
+        storageBucket: document.getElementById('fb-bucket').value.trim(),
+        messagingSenderId: fbConfig.messagingSenderId || '249770580224',
+        measurementId: document.getElementById('fb-mid').value.trim(),
+        dbPath: document.getElementById('fb-dbpath').value.trim().replace(/^\/+|\/+$/g, '') || 'alqalab_cms/siteData'
       };
-      localStorage.setItem(KEY_GH_CONFIG, JSON.stringify(ghConfig));
-      updateGitHubBadge();
-      showToast('تم حفظ إعدادات GitHub API.', 'success');
     }
 
-    async function testGitHubConnection() {
-      const owner = document.getElementById('gh-owner').value.trim();
-      const repo = document.getElementById('gh-repo').value.trim();
-      const token = document.getElementById('gh-token').value.trim();
-      if (!owner || !repo || !token) {
-        showToast('أدخل Owner و Repo و Token أولاً.', 'error');
-        return;
+    async function saveFirebaseConfig(e) {
+      e.preventDefault();
+      fbConfig = readFirebaseFormValues();
+      localStorage.setItem(KEY_FB_CONFIG, JSON.stringify(fbConfig));
+      const ok = await connectFirebaseRealtime();
+      if (ok) {
+        showToast('تم الاتصال بقاعدة بيانات Firebase بنجاح.', 'success');
+      } else {
+        showToast('تم حفظ الإعدادات. فعّل خيار الاتصال للبدء.', 'info');
       }
+    }
+
+    async function testFirebaseConnection() {
+      fbConfig = readFirebaseFormValues(true);
+      localStorage.setItem(KEY_FB_CONFIG, JSON.stringify(fbConfig));
+
       try {
-        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Accept': 'application/vnd.github+json'
-          }
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        showToast('الاتصال بالمستودع ناجح وجاهز لرفع الصور.', 'success');
+        await connectFirebaseRealtime();
+        await saveDataToFirebase(siteData);
+        showToast('الاتصال ناجح وتمت مزامنة البيانات مع Firebase.', 'success');
       } catch (err) {
-        showToast(`فشل الاتصال بالمستودع: ${err.message}`, 'error');
+        showToast(`فشل الاتصال بـ Firebase: ${err.message}`, 'error');
       }
     }
 
@@ -1252,7 +1258,7 @@
         descEn: document.getElementById('new-prj-desc').value.trim(),
         image: document.getElementById('new-prj-img').value.trim() || '23.jpg'
       });
-      publishChangesNow(true);
+      publishChangesNow(isFirebaseConfigured());
       switchDrawerTab('projects');
     }
 
@@ -1266,7 +1272,7 @@
         descEn: document.getElementById('new-srv-desc').value.trim(),
         image: '23.jpg'
       });
-      publishChangesNow(true);
+      publishChangesNow(isFirebaseConfigured());
       switchDrawerTab('services');
     }
 
@@ -1282,20 +1288,20 @@
         descEn: document.getElementById('new-prd-desc').value.trim(),
         image: '23.jpg'
       });
-      publishChangesNow(true);
+      publishChangesNow(isFirebaseConfigured());
       switchDrawerTab('products');
     }
 
     function deleteArrItem(key, idx) {
       siteData[key].splice(idx, 1);
-      publishChangesNow(true);
+      publishChangesNow(isFirebaseConfigured());
       switchDrawerTab(key);
     }
 
     function saveSingleTabLabel(idx) {
       const val = document.getElementById('tab-edit-ar-' + idx).value.trim();
       if (val) siteData.tabs[idx].labelAr = val;
-      publishChangesNow(true);
+      publishChangesNow(isFirebaseConfigured());
     }
 
     function saveNewAuth(e) {
@@ -1336,7 +1342,45 @@
       renderPageContent();
     }
 
-    window.addEventListener('DOMContentLoaded', initApp);
+    Object.assign(window, {
+      getOfficialLogoSVG,
+      FALLBACK_IMG,
+      navigateTo,
+      openQuoteModal,
+      closeQuoteModal,
+      submitQuote,
+      toggleLanguage,
+      handleCmsHeaderButton,
+      closeLoginModal,
+      handleCmsLogin,
+      logoutCms,
+      editTextField,
+      editImageField,
+      updateElementImgPreview,
+      handleElementFilePick,
+      closeElementEditor,
+      saveElementEditor,
+      publishChangesNow,
+      openFullSectionsDrawer,
+      closeFullSectionsDrawer,
+      switchDrawerTab,
+      saveFirebaseConfig,
+      testFirebaseConnection,
+      addCmsUser,
+      deleteCmsUser,
+      addProjectItem,
+      addServiceItem,
+      addProductItem,
+      deleteArrItem,
+      saveSingleTabLabel,
+      saveNewAuth
+    });
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
