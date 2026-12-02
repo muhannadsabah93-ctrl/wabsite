@@ -80,10 +80,19 @@
     }
 
     .glass-panel {
-      background: rgba(24, 29, 34, 0.84);
+      background: rgba(20, 24, 29, 0.9);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
+    }
+
+    /* Hide scrollbar cleanly on top tab strip while keeping scroll usability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
     ::-webkit-scrollbar {
@@ -113,18 +122,47 @@
     }
 
     .animate-fade-up {
-      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Live Edit Mode Visual Highlights on the Public Site */
+    body.live-edit-active [data-live-text] {
+      outline: 1px dashed rgba(55, 181, 186, 0.45);
+      outline-offset: 3px;
+      border-radius: 6px;
+      cursor: text;
+      transition: background-color 0.2s ease, outline-color 0.2s ease;
+    }
+
+    body.live-edit-active [data-live-text]:hover {
+      background-color: rgba(18, 122, 126, 0.16);
+      outline: 2px solid #37B5BA;
+    }
+
+    body.live-edit-active [data-live-text]:focus {
+      background-color: rgba(17, 21, 25, 0.92);
+      outline: 2px solid #22D3EE;
+    }
+
+    body.live-edit-active .live-img-wrapper {
+      position: relative;
+      outline: 2px dashed rgba(55, 181, 186, 0.55);
+      outline-offset: -2px;
+    }
+
+    body.live-edit-active .live-img-wrapper:hover {
+      outline: 2px solid #37B5BA;
     }
   </style>
 </head>
 <body class="bg-[#111417] text-[#F3F5F7] antialiased selection:bg-[#127A7E] selection:text-white">
 
   <!-- Toast / Status Banner Container -->
-  <div id="toast-container" class="fixed bottom-5 start-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-5 start-5 z-[120] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
   <!-- Draft Preview Banner -->
-  <div id="preview-mode-banner" class="hidden sticky top-0 z-[70] bg-amber-500/95 text-slate-950 px-4 py-2.5 shadow-lg">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-sm font-bold">
+  <div id="preview-mode-banner" class="hidden sticky top-0 z-[85] bg-amber-500/95 text-slate-950 px-4 py-2 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-extrabold">
       <div class="flex items-center gap-2">
         <span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-950 animate-pulse"></span>
         <span id="preview-banner-text">وضع المعاينة النشط: أنت تشاهد المسودة قبل النشر</span>
@@ -133,64 +171,92 @@
         <button onclick="saveAndPublishDraft()" class="px-3 py-1 rounded-lg bg-slate-950 text-white hover:bg-slate-800 transition text-xs cursor-pointer">
           نشر الآن
         </button>
-        <button onclick="exitPreviewToPublished()" class="px-3 py-1 rounded-lg bg-white/80 text-slate-950 hover:bg-white transition text-xs cursor-pointer">
+        <button onclick="openCmsPortal()" class="px-3 py-1 rounded-lg bg-amber-950 text-amber-200 hover:bg-amber-900 transition text-xs cursor-pointer">
+          متابعة التعديل
+        </button>
+        <button onclick="exitPreviewToPublished()" class="px-3 py-1 rounded-lg bg-white/85 text-slate-950 hover:bg-white transition text-xs cursor-pointer">
           العودة للنسخة المنشورة
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Top Navigation Header -->
+  <!-- Live Control Panel Top Bar (Appears when signed into Control Panel so the full public site stays live & editable right below!) -->
+  <div id="live-admin-bar" class="hidden sticky top-0 z-[80] bg-[#0D1216]/95 backdrop-blur-md border-b-2 border-[#127A7E] shadow-industrial">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#127A7E]/25 border border-[#37B5BA]/40 text-[#37B5BA] text-xs font-black">
+          <span class="w-2 h-2 rounded-full bg-[#37B5BA] animate-ping"></span>
+          <span id="live-bar-badge">وضع التحرير المباشر للموقع</span>
+        </span>
+        <span id="live-bar-user" class="hidden sm:inline text-xs font-bold text-slate-300"></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="toggleLiveEditInline()" id="live-toggle-inline-btn" class="px-3 py-1.5 rounded-xl bg-[#127A7E]/30 hover:bg-[#127A7E]/50 border border-[#37B5BA]/50 text-[#67E8F9] text-xs font-extrabold transition cursor-pointer">
+          <span id="live-inline-label">تعديل مباشر بالنقر: مفعل</span>
+        </button>
+        <button onclick="openCmsDrawerModal()" class="px-3 py-1.5 rounded-xl bg-[#444A50] hover:bg-[#525961] border border-white/15 text-white text-xs font-extrabold transition cursor-pointer">
+          <span id="live-drawer-btn-label">إدارة الأقسام والبيانات (16)</span>
+        </button>
+        <button onclick="previewDraftOnSite()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-extrabold transition cursor-pointer">
+          <span id="live-preview-btn-label">معاينة التعديلات</span>
+        </button>
+        <button onclick="saveAndPublishDraft()" class="px-3.5 py-1.5 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-extrabold shadow-tealGlow transition cursor-pointer">
+          <span id="live-publish-btn-label">حفظ ونشر فوراً</span>
+        </button>
+        <button onclick="logoutCms()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition cursor-pointer">
+          <span id="live-logout-btn-label">خروج من الإدارة</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header (Always-Visible Top Tabs + Brand + Actions) -->
   <header id="main-header" class="sticky top-0 z-50 glass-panel border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-20 gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <!-- Top Row: Brand & Action Buttons -->
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
         <!-- Official Brand Logo & Name -->
-        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-start group focus:outline-none cursor-pointer shrink-0">
-          <div id="header-logo-box" class="w-12 h-12 rounded-xl bg-white/95 p-1.5 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform"></div>
-          <div class="hidden sm:block">
-            <div id="header-brand-name" class="font-extrabold text-base lg:text-lg tracking-tight text-white leading-tight">
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 sm:gap-3 text-start group focus:outline-none cursor-pointer shrink-0">
+          <div id="header-logo-box" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-white/95 p-1.5 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform"></div>
+          <div>
+            <div id="header-brand-name" data-live-field="branding.brandName" class="font-extrabold text-sm sm:text-base lg:text-lg tracking-tight text-white leading-tight">
               معامل القالب للكونكريت
             </div>
-            <div id="header-brand-sub" class="text-[11px] font-medium text-[#37B5BA] tracking-wide">
-              AL-QALAB READY-MIX CONCRETE
+            <div id="header-brand-sub" data-live-field="branding.subNameEn" class="text-[10px] sm:text-[11px] font-bold text-[#37B5BA] tracking-wide">
+              AL-QALAB CONCRETE PLANTS
             </div>
           </div>
         </button>
 
-        <!-- Desktop Navigation Links -->
-        <nav id="desktop-nav" class="hidden xl:flex items-center gap-1"></nav>
-
         <!-- Action Controls -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="openQuoteModal()" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold text-xs lg:text-sm shadow-tealGlow transition cursor-pointer">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button onclick="openQuoteModal()" class="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-xs lg:text-sm shadow-tealGlow transition cursor-pointer">
             <span id="nav-quote-btn">طلب عرض سعر</span>
           </button>
 
-          <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 transition cursor-pointer" title="Switch Language">
+          <button onclick="toggleLanguage()" class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-extrabold text-slate-200 transition cursor-pointer" title="Switch Language">
             <span id="lang-toggle-label">EN</span>
           </button>
 
-          <button onclick="openCmsPortal()" class="px-3.5 py-2 rounded-xl bg-[#444A50]/70 hover:bg-[#444A50] border border-white/15 text-xs font-bold text-white transition flex items-center gap-1.5 cursor-pointer">
-            <svg class="w-4 h-4 text-[#37B5BA]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <button onclick="openCmsPortal()" id="header-cms-trigger" class="px-3 sm:px-3.5 py-2 rounded-xl bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#37B5BA]/40 text-xs font-extrabold text-white transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4 text-[#37B5BA] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
             </svg>
             <span id="nav-cms-btn">لوحة التحكم</span>
           </button>
-
-          <button onclick="toggleMobileMenu()" class="xl:hidden p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white cursor-pointer" aria-label="Menu">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
         </div>
       </div>
-    </div>
 
-    <!-- Mobile Navigation Drawer -->
-    <div id="mobile-nav" class="hidden xl:hidden border-t border-white/10 bg-[#15191D] px-4 py-4 space-y-1.5"></div>
+      <!-- Dedicated Always-Visible Top Tabs Strip -->
+      <div class="border-t border-white/10 py-2">
+        <nav id="top-tabs-nav" aria-label="Primary Navigation Tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></nav>
+      </div>
+    </div>
   </header>
 
-  <!-- Main Content Container -->
+  <!-- Main Public Website Container -->
   <main id="app-content" class="min-h-[75vh]"></main>
 
   <!-- Footer -->
@@ -205,7 +271,7 @@
               <div id="footer-brand-tagline" class="text-xs text-[#37B5BA]">أساس الجودة في عالم البناء</div>
             </div>
           </div>
-          <p id="footer-about-summary" class="text-sm text-slate-400 leading-relaxed"></p>
+          <p id="footer-about-summary" data-live-field="about.overview" class="text-sm text-slate-400 leading-relaxed"></p>
           <div id="footer-social-links" class="flex flex-wrap items-center gap-2 pt-1"></div>
         </div>
 
@@ -240,8 +306,49 @@
     </div>
   </footer>
 
+  <!-- Image Swap / Upload Modal for Live Site Editing -->
+  <div id="image-swap-modal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#181D22] border border-[#37B5BA]/40 rounded-2xl max-w-lg w-full shadow-industrial overflow-hidden animate-fade-up">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#13171B]">
+        <h3 id="img-swap-title" class="text-base font-extrabold text-white">تغيير الصورة مباشرة</h3>
+        <button onclick="closeImageSwapModal()" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="h-48 w-full rounded-xl overflow-hidden bg-[#111519] border border-white/10 flex items-center justify-center">
+          <img id="img-swap-preview" src="" alt="Preview" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/111519/37B5BA?text=Image+Preview'" />
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="img-swap-url" oninput="document.getElementById('img-swap-preview').src = this.value" placeholder="23.jpg or https://..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-xs focus:outline-none focus:border-[#127A7E]" />
+          <label class="px-4 py-2.5 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-extrabold cursor-pointer text-center shrink-0">
+            <span id="img-swap-upload-label">رفع صورة من الجهاز</span>
+            <input type="file" accept="image/*" class="hidden" onchange="handleModalImageUpload(event)" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 gap-2">
+          <button type="button" onclick="resetCurrentSwappedImage()" id="img-swap-reset-btn" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold transition cursor-pointer">
+            استعادة الافتراضي
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeImageSwapModal()" id="img-swap-cancel-btn" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold transition cursor-pointer">
+              إلغاء
+            </button>
+            <button type="button" onclick="applyImageSwap()" id="img-swap-apply-btn" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-extrabold shadow-tealGlow transition cursor-pointer">
+              اعتماد الصورة
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Detail Modal -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="detail-modal" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#181D22] border border-white/15 rounded-2xl max-w-3xl w-full shadow-industrial overflow-hidden my-8 animate-fade-up">
       <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#13171B]">
         <h3 id="detail-modal-title" class="text-lg font-extrabold text-white"></h3>
@@ -256,7 +363,7 @@
   </div>
 
   <!-- Quote Request Modal -->
-  <div id="quote-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+  <div id="quote-modal" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#181D22] border border-white/15 rounded-2xl max-w-xl w-full shadow-industrial overflow-hidden my-8 animate-fade-up">
       <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#13171B]">
         <h3 id="quote-modal-title" class="text-lg font-extrabold text-white">طلب عرض سعر</h3>
@@ -307,68 +414,69 @@
     </div>
   </div>
 
-  <!-- CMS Admin Modal / Full Workspace -->
-  <div id="cms-modal" class="hidden fixed inset-0 z-[90] bg-[#0B0E11]/95 backdrop-blur-md overflow-y-auto">
+  <!-- CMS Login Modal (Clean Sign-In Modal over the Public Site) -->
+  <div id="cms-login-modal" class="hidden fixed inset-0 z-[95] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#171C21] border border-white/15 rounded-2xl p-8 shadow-industrial space-y-6 animate-fade-up">
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-3">
+          <div id="cms-login-logo-box" class="w-12 h-12 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-md shrink-0"></div>
+          <div>
+            <h2 id="cms-login-heading" class="text-lg font-extrabold text-white">تسجيل الدخول</h2>
+            <p id="cms-login-sub" class="text-xs text-slate-400">الدخول للتحرير المباشر على الموقع</p>
+          </div>
+        </div>
+        <button onclick="closeCmsLoginModal()" class="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="cms-login-form" onsubmit="handleCmsLogin(event)" class="space-y-4">
+        <div>
+          <label id="cms-login-user-label" class="block text-xs font-bold text-slate-300 mb-1.5">المستخدم</label>
+          <input type="text" id="cms-login-username" required autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-[#101418] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
+        </div>
+        <div>
+          <label id="cms-login-pass-label" class="block text-xs font-bold text-slate-300 mb-1.5">الرمز</label>
+          <input type="password" id="cms-login-password" required autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-[#101418] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
+        </div>
+        <p id="cms-login-error" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3.5 py-2.5"></p>
+        <button type="submit" id="cms-login-submit" class="w-full py-3 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-sm shadow-tealGlow transition cursor-pointer">
+          دخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full 16-Section CMS Drawer Modal (Accessible anytime while editing the live site) -->
+  <div id="cms-drawer-modal" class="hidden fixed inset-0 z-[100] bg-[#0B0E11]/92 backdrop-blur-md overflow-y-auto">
     <div class="min-h-screen flex flex-col">
       <div class="sticky top-0 z-20 bg-[#12161A] border-b border-white/10 px-4 sm:px-6 py-3.5">
         <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <div id="cms-logo-box" class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center"></div>
             <div>
-              <div id="cms-header-title" class="font-extrabold text-sm sm:text-base text-white">لوحة التحكم الإدارية — CMS</div>
+              <div id="cms-header-title" class="font-extrabold text-sm sm:text-base text-white">إدارة الأقسام والبيانات</div>
               <div id="cms-active-user-badge" class="text-[11px] text-[#37B5BA] font-semibold"></div>
             </div>
           </div>
 
-          <div id="cms-toolbar-actions" class="hidden flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="closeCmsDrawerModal()" class="px-3.5 py-2 rounded-xl bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#37B5BA]/40 text-[#67E8F9] text-xs font-extrabold transition cursor-pointer">
+              <span id="cms-btn-back-live">العودة للموقع المباشر</span>
+            </button>
             <button onclick="previewDraftOnSite()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold transition cursor-pointer">
               <span id="cms-btn-preview">معاينة التعديلات</span>
             </button>
             <button onclick="saveAndPublishDraft()" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-bold shadow-tealGlow transition cursor-pointer">
               <span id="cms-btn-publish">حفظ ونشر فوراً</span>
             </button>
-            <button onclick="logoutCms()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold transition cursor-pointer">
-              <span id="cms-btn-logout">تسجيل خروج</span>
-            </button>
-            <button onclick="closeCmsPortal()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold transition cursor-pointer">
-              <span id="cms-btn-back-site">العودة للموقع</span>
-            </button>
-          </div>
-          <div id="cms-login-top-close">
-            <button onclick="closeCmsPortal()" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold transition cursor-pointer">
-              <span id="cms-btn-close-login">العودة للموقع</span>
-            </button>
           </div>
         </div>
       </div>
 
-      <!-- CMS Login Screen -->
-      <div id="cms-login-screen" class="flex-1 flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-[#171C21] border border-white/10 rounded-2xl p-8 shadow-industrial space-y-6">
-          <div class="flex flex-col items-center text-center space-y-3">
-            <div id="cms-login-logo-box" class="w-16 h-16 rounded-2xl bg-white p-2 flex items-center justify-center shadow-md"></div>
-            <h2 id="cms-login-heading" class="text-xl font-extrabold text-white">تسجيل الدخول</h2>
-          </div>
-
-          <form id="cms-login-form" onsubmit="handleCmsLogin(event)" class="space-y-4">
-            <div>
-              <label id="cms-login-user-label" class="block text-xs font-bold text-slate-300 mb-1.5">المستخدم</label>
-              <input type="text" id="cms-login-username" required autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-[#101418] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
-            </div>
-            <div>
-              <label id="cms-login-pass-label" class="block text-xs font-bold text-slate-300 mb-1.5">الرمز</label>
-              <input type="password" id="cms-login-password" required autocomplete="off" class="w-full px-4 py-3 rounded-xl bg-[#101418] border border-white/15 text-white text-sm focus:outline-none focus:border-[#127A7E]" />
-            </div>
-            <p id="cms-login-error" class="hidden text-xs font-bold text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3.5 py-2.5"></p>
-            <button type="submit" id="cms-login-submit" class="w-full py-3 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-sm shadow-tealGlow transition cursor-pointer">
-              دخول
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <!-- CMS Authenticated Workspace -->
-      <div id="cms-workspace" class="hidden flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
+      <div id="cms-workspace" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <aside id="cms-sidebar" class="lg:col-span-3 bg-[#171C21] border border-white/10 rounded-2xl p-3 space-y-1"></aside>
           <section id="cms-panel-body" class="lg:col-span-9 bg-[#171C21] border border-white/10 rounded-2xl p-5 sm:p-7 min-h-[620px]"></section>
@@ -746,6 +854,7 @@
     let currentLang = 'ar';
     let currentRoute = 'home';
     let isPreviewingDraft = false;
+    let isInlineEditEnabled = true;
     let publishedData = null;
     let draftData = null;
     let messagesList = [];
@@ -753,6 +862,7 @@
     let visitsCount = 0;
     let activeCmsUser = null;
     let activeCmsTab = 'dashboard';
+    let pendingImageTarget = null;
 
     function safeJsonParse(raw, fallback) {
       try {
@@ -803,8 +913,15 @@
       return output;
     }
 
+    function isLiveAdminMode() {
+      return Boolean(activeCmsUser) && !isPreviewingDraft;
+    }
+
     function getActiveSiteData() {
-      return isPreviewingDraft ? draftData : publishedData;
+      if (activeCmsUser || isPreviewingDraft) {
+        return draftData;
+      }
+      return publishedData;
     }
 
     function t(arText, enText) {
@@ -841,7 +958,7 @@
         el.style.transform = 'translateY(8px)';
         el.style.transition = 'all 0.25s ease';
         setTimeout(() => el.remove(), 260);
-      }, 3200);
+      }, 3000);
     }
 
     function toggleLanguage() {
@@ -855,6 +972,193 @@
       htmlEl.lang = currentLang;
       htmlEl.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
       document.getElementById('lang-toggle-label').textContent = currentLang === 'ar' ? 'EN' : 'AR';
+    }
+
+    function toggleLiveEditInline() {
+      isInlineEditEnabled = !isInlineEditEnabled;
+      syncLiveAdminChrome();
+      renderRouteContent();
+      showToast(
+        isInlineEditEnabled
+          ? t('تم تفعيل التعديل المباشر بالنقر على النصوص والصور.', 'Inline click-to-edit enabled on texts & images.')
+          : t('تم إيقاف التعديل المباشر المؤقت لتصفح الروابط بسهولة.', 'Inline click-to-edit paused for normal browsing.'),
+        'info'
+      );
+    }
+
+    function syncLiveAdminChrome() {
+      const liveBar = document.getElementById('live-admin-bar');
+      const mainHeader = document.getElementById('main-header');
+      const previewBanner = document.getElementById('preview-mode-banner');
+      const cmsTriggerBtn = document.getElementById('header-cms-trigger');
+
+      if (isLiveAdminMode()) {
+        liveBar.classList.remove('hidden');
+        mainHeader.style.top = '48px';
+        cmsTriggerBtn.classList.add('ring-2', 'ring-[#37B5BA]');
+        document.getElementById('live-bar-badge').textContent = t('لوحة التحكم المباشرة — عدّل أي نص أو صورة مباشرة', 'Live Control Panel — Click any text or image to edit');
+        document.getElementById('live-bar-user').textContent = `${activeCmsUser.username} (${t(activeCmsUser.roleLabelAr, activeCmsUser.roleLabelEn)})`;
+        document.getElementById('live-inline-label').textContent = isInlineEditEnabled
+          ? t('تعديل مباشر بالنقر: مفعل', 'Inline Edit: ON')
+          : t('تعديل مباشر بالنقر: متوقف', 'Inline Edit: OFF');
+        document.getElementById('live-drawer-btn-label').textContent = t('إدارة الأقسام والبيانات (16)', 'All Sections & Data (16)');
+        document.getElementById('live-preview-btn-label').textContent = t('معاينة التعديلات', 'Preview Draft');
+        document.getElementById('live-publish-btn-label').textContent = t('حفظ ونشر فوراً', 'Save & Publish');
+        document.getElementById('live-logout-btn-label').textContent = t('خروج', 'Logout');
+
+        if (isInlineEditEnabled) {
+          document.body.classList.add('live-edit-active');
+        } else {
+          document.body.classList.remove('live-edit-active');
+        }
+      } else {
+        liveBar.classList.add('hidden');
+        mainHeader.style.top = previewBanner && !previewBanner.classList.contains('hidden') ? '40px' : '0px';
+        cmsTriggerBtn.classList.remove('ring-2', 'ring-[#37B5BA]');
+        document.body.classList.remove('live-edit-active');
+      }
+    }
+
+    function liveTextAttrs(fieldPath) {
+      if (!isLiveAdminMode() || !isInlineEditEnabled) return '';
+      return `data-live-text="${escapeAttr(fieldPath)}" contenteditable="true" spellcheck="false" onclick="event.stopPropagation();" onblur="handleInlineTextCommit(this)" onkeydown="handleInlineTextKeydown(event, this)"`;
+    }
+
+    function handleInlineTextKeydown(e, el) {
+      const singleLine = el.getAttribute('data-single-line') === 'true';
+      if (singleLine && e.key === 'Enter') {
+        e.preventDefault();
+        el.blur();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        renderRouteContent();
+        renderFooter();
+        applyBrandingAndSeo();
+      }
+    }
+
+    function handleInlineTextCommit(el) {
+      if (!isLiveAdminMode()) return;
+      const path = el.getAttribute('data-live-text');
+      if (!path) return;
+      const newVal = el.innerText.trim();
+      const updated = setFieldByPath(draftData, path, newVal);
+      if (updated) {
+        localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draftData));
+        if (path === 'branding.brandNameAr' || path === 'branding.brandNameEn' || path === 'branding.subNameEn') {
+          applyBrandingAndSeo();
+        }
+        if (path === 'about.overviewAr' || path === 'about.overviewEn') {
+          renderFooter();
+        }
+      }
+    }
+
+    function setFieldByPath(root, path, value) {
+      const parts = path.split('.');
+      let cur = root;
+      for (let i = 0; i < parts.length - 1; i++) {
+        const key = parts[i];
+        const idxMatch = key.match(/^(\w+)\[(\d+)\]$/);
+        if (idxMatch) {
+          cur = cur[idxMatch[1]] && cur[idxMatch[1]][parseInt(idxMatch[2], 10)];
+        } else {
+          cur = cur[key];
+        }
+        if (!cur) return false;
+      }
+      const lastKey = parts[parts.length - 1];
+      const lastIdxMatch = lastKey.match(/^(\w+)\[(\d+)\]$/);
+      if (lastIdxMatch) {
+        if (!cur[lastIdxMatch[1]] || !cur[lastIdxMatch[1]][parseInt(lastIdxMatch[2], 10)]) return false;
+        cur[lastIdxMatch[1]][parseInt(lastIdxMatch[2], 10)] = value;
+        return true;
+      }
+      cur[lastKey] = value;
+      return true;
+    }
+
+    function getFieldByPath(root, path) {
+      const parts = path.split('.');
+      let cur = root;
+      for (let i = 0; i < parts.length; i++) {
+        const key = parts[i];
+        const idxMatch = key.match(/^(\w+)\[(\d+)\]$/);
+        if (idxMatch) {
+          cur = cur[idxMatch[1]] && cur[idxMatch[1]][parseInt(idxMatch[2], 10)];
+        } else {
+          cur = cur[key];
+        }
+        if (cur === undefined || cur === null) return '';
+      }
+      return String(cur);
+    }
+
+    function renderLiveImageBox(imageSrc, fieldPath, titleLabel, imgClass = 'w-full h-full object-cover', fallbackSrc = 'https://placehold.co/800x500/181D22/37B5BA?text=AL-QALAB+CONCRETE') {
+      const imgTag = `<img src="${escapeAttr(imageSrc || fallbackSrc)}" alt="${escapeAttr(titleLabel)}" class="${imgClass}" onerror="this.src='${escapeAttr(fallbackSrc)}'" />`;
+      if (!isLiveAdminMode() || !isInlineEditEnabled) {
+        return imgTag;
+      }
+      return `
+        <div class="live-img-wrapper w-full h-full relative group">
+          ${imgTag}
+          <button type="button" onclick="event.stopPropagation(); openImageSwapModal('${escapeAttr(fieldPath)}', '${escapeAttr(titleLabel)}');" class="opacity-95 sm:opacity-80 group-hover:opacity-100 absolute bottom-3 end-3 z-10 px-3 py-1.5 rounded-xl bg-[#0D1216]/90 hover:bg-[#127A7E] border border-[#37B5BA]/60 text-white text-xs font-extrabold shadow-industrial flex items-center gap-1.5 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-[#37B5BA] group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>${escapeHtml(t('تغيير الصورة', 'Change Image'))}</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function openImageSwapModal(fieldPath, label) {
+      pendingImageTarget = { fieldPath, label };
+      const currentVal = getFieldByPath(draftData, fieldPath);
+      document.getElementById('img-swap-title').textContent = `${t('تغيير الصورة:', 'Change Image:')} ${label}`;
+      document.getElementById('img-swap-url').value = currentVal;
+      document.getElementById('img-swap-preview').src = currentVal || 'https://placehold.co/640x360/111519/37B5BA?text=Image+Preview';
+      document.getElementById('img-swap-upload-label').textContent = t('رفع صورة من الجهاز', 'Upload File');
+      document.getElementById('img-swap-reset-btn').textContent = t('استعادة الافتراضي', 'Reset Default');
+      document.getElementById('img-swap-cancel-btn').textContent = t('إلغاء', 'Cancel');
+      document.getElementById('img-swap-apply-btn').textContent = t('اعتماد الصورة', 'Apply Image');
+      document.getElementById('image-swap-modal').classList.remove('hidden');
+    }
+
+    function closeImageSwapModal() {
+      pendingImageTarget = null;
+      document.getElementById('image-swap-modal').classList.add('hidden');
+    }
+
+    function handleModalImageUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        document.getElementById('img-swap-url').value = dataUrl;
+        document.getElementById('img-swap-preview').src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetCurrentSwappedImage() {
+      if (!pendingImageTarget) return;
+      const defaultVal = getFieldByPath(createDefaultData(), pendingImageTarget.fieldPath);
+      document.getElementById('img-swap-url').value = defaultVal;
+      document.getElementById('img-swap-preview').src = defaultVal || 'https://placehold.co/640x360/111519/37B5BA?text=Default';
+    }
+
+    function applyImageSwap() {
+      if (!pendingImageTarget) return;
+      const newSrc = document.getElementById('img-swap-url').value.trim();
+      setFieldByPath(draftData, pendingImageTarget.fieldPath, newSrc);
+      localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draftData));
+      addAuditLog(`تغيير صورة (${pendingImageTarget.label})`, `Updated image (${pendingImageTarget.label})`);
+      closeImageSwapModal();
+      applyBrandingAndSeo();
+      renderAll();
+      showToast(t('تم تحديث الصورة في المسودة.', 'Image updated in draft.'), 'success');
     }
 
     function renderBrandLogo(containerId) {
@@ -887,13 +1191,25 @@
       renderBrandLogo('cms-logo-box');
       renderBrandLogo('cms-login-logo-box');
 
-      document.getElementById('header-brand-name').textContent = t(data.branding.brandNameAr, data.branding.brandNameEn);
-      document.getElementById('header-brand-sub').textContent = data.branding.subNameEn || 'AL-QALAB CONCRETE';
+      const brandEl = document.getElementById('header-brand-name');
+      brandEl.textContent = t(data.branding.brandNameAr, data.branding.brandNameEn);
+      brandEl.setAttribute('data-live-text', currentLang === 'ar' ? 'branding.brandNameAr' : 'branding.brandNameEn');
+      brandEl.setAttribute('data-single-line', 'true');
+      brandEl.contentEditable = isLiveAdminMode() && isInlineEditEnabled ? 'true' : 'false';
+
+      const subEl = document.getElementById('header-brand-sub');
+      subEl.textContent = data.branding.subNameEn || 'AL-QALAB CONCRETE';
+      subEl.setAttribute('data-live-text', 'branding.subNameEn');
+      subEl.setAttribute('data-single-line', 'true');
+      subEl.contentEditable = isLiveAdminMode() && isInlineEditEnabled ? 'true' : 'false';
+
       document.getElementById('footer-brand-name').textContent = t(data.branding.brandNameAr, data.branding.brandNameEn);
       document.getElementById('footer-brand-tagline').textContent = t(data.home.headlineAr, data.home.headlineEn);
 
       document.getElementById('nav-quote-btn').textContent = t(data.home.primaryCtaAr, data.home.primaryCtaEn);
-      document.getElementById('nav-cms-btn').textContent = t('لوحة التحكم', 'CMS Admin');
+      document.getElementById('nav-cms-btn').textContent = activeCmsUser
+        ? t('وضع الإدارة نشط', 'Admin Active')
+        : t('لوحة التحكم', 'CMS Admin');
 
       const banner = document.getElementById('preview-mode-banner');
       if (isPreviewingDraft) {
@@ -905,52 +1221,27 @@
       } else {
         banner.classList.add('hidden');
       }
+
+      syncLiveAdminChrome();
     }
 
     function renderNavigation() {
       const data = getActiveSiteData();
       const visibleNav = data.navigation.filter(item => item.visible);
 
-      const desktopNav = document.getElementById('desktop-nav');
-      desktopNav.innerHTML = visibleNav.map(item => {
+      const topTabsNav = document.getElementById('top-tabs-nav');
+      topTabsNav.innerHTML = visibleNav.map(item => {
         const active = currentRoute === item.id;
         return `
-          <button onclick="navigateTo('${item.id}')" class="px-3 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+          <button onclick="navigateTo('${item.id}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-[13px] font-extrabold transition whitespace-nowrap shrink-0 cursor-pointer ${
             active
-              ? 'bg-[#127A7E] text-white shadow-sm'
-              : 'text-slate-300 hover:text-white hover:bg-white/5'
+              ? 'bg-[#127A7E] text-white shadow-tealGlow border border-[#37B5BA]/40'
+              : 'bg-white/[0.03] text-slate-300 hover:text-white hover:bg-white/10 border border-white/[0.06]'
           }">
             ${escapeHtml(t(item.labelAr, item.labelEn))}
           </button>
         `;
       }).join('');
-
-      const mobileNav = document.getElementById('mobile-nav');
-      mobileNav.innerHTML = visibleNav.map(item => {
-        const active = currentRoute === item.id;
-        return `
-          <button onclick="navigateTo('${item.id}'); toggleMobileMenu(false);" class="w-full text-start px-4 py-2.5 rounded-xl text-sm font-bold transition block cursor-pointer ${
-            active ? 'bg-[#127A7E] text-white' : 'text-slate-300 hover:bg-white/5'
-          }">
-            ${escapeHtml(t(item.labelAr, item.labelEn))}
-          </button>
-        `;
-      }).join('') + `
-        <div class="pt-2">
-          <button onclick="openQuoteModal(); toggleMobileMenu(false);" class="w-full py-2.5 rounded-xl bg-[#127A7E] text-white text-sm font-bold cursor-pointer">
-            ${escapeHtml(t(data.home.primaryCtaAr, data.home.primaryCtaEn))}
-          </button>
-        </div>
-      `;
-    }
-
-    function toggleMobileMenu(forceState) {
-      const el = document.getElementById('mobile-nav');
-      if (typeof forceState === 'boolean') {
-        el.classList.toggle('hidden', !forceState);
-      } else {
-        el.classList.toggle('hidden');
-      }
     }
 
     function navigateTo(routeId) {
@@ -1025,10 +1316,15 @@
       const featuredProducts = data.products.slice(0, 3);
       const latestProjects = data.projects.slice(0, 3);
 
+      const hField = currentLang === 'ar' ? 'home.headlineAr' : 'home.headlineEn';
+      const iField = currentLang === 'ar' ? 'home.introAr' : 'home.introEn';
+      const cta1Field = currentLang === 'ar' ? 'home.primaryCtaAr' : 'home.primaryCtaEn';
+      const cta2Field = currentLang === 'ar' ? 'home.secondaryCtaAr' : 'home.secondaryCtaEn';
+
       return `
         <section class="relative architectural-grid border-b border-white/10 overflow-hidden">
           <div class="absolute -top-24 -end-24 w-96 h-96 rounded-full bg-[#127A7E]/15 blur-3xl pointer-events-none"></div>
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-24">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div class="lg:col-span-7 space-y-6 animate-fade-up">
                 <div class="inline-flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-[#181D22] border border-white/10">
@@ -1038,30 +1334,39 @@
                   <span class="text-xs font-extrabold text-[#3AC2C7]">
                     ${escapeHtml(t(data.branding.brandNameAr, data.branding.brandNameEn))}
                   </span>
+                  ${isLiveAdminMode() ? `<button type="button" onclick="openImageSwapModal('branding.customLogoDataUrl', '${escapeAttr(t('شعار الشركة', 'Company Logo'))}')" class="px-2 py-0.5 rounded-lg bg-[#127A7E]/30 hover:bg-[#127A7E] text-[11px] font-bold text-white cursor-pointer">${escapeHtml(t('تغيير الشعار', 'Swap Logo'))}</button>` : ''}
                 </div>
 
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-[1.22] tracking-tight">
+                <h1 ${liveTextAttrs(hField)} data-single-line="true" class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-[1.22] tracking-tight">
                   ${escapeHtml(t(data.home.headlineAr, data.home.headlineEn))}
                 </h1>
 
-                <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                <p ${liveTextAttrs(iField)} class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
                   ${escapeHtml(t(data.home.introAr, data.home.introEn))}
                 </p>
 
                 <div class="flex flex-wrap items-center gap-3.5 pt-2">
                   <button onclick="openQuoteModal()" class="px-6 py-3.5 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-extrabold text-sm shadow-tealGlow transition cursor-pointer">
-                    ${escapeHtml(t(data.home.primaryCtaAr, data.home.primaryCtaEn))}
+                    <span ${liveTextAttrs(cta1Field)} data-single-line="true">${escapeHtml(t(data.home.primaryCtaAr, data.home.primaryCtaEn))}</span>
                   </button>
                   <button onclick="navigateTo('services')" class="px-6 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white font-bold text-sm transition cursor-pointer">
-                    ${escapeHtml(t(data.home.secondaryCtaAr, data.home.secondaryCtaEn))}
+                    <span ${liveTextAttrs(cta2Field)} data-single-line="true">${escapeHtml(t(data.home.secondaryCtaAr, data.home.secondaryCtaEn))}</span>
                   </button>
                 </div>
               </div>
 
               <div class="lg:col-span-5 animate-fade-up">
                 <div class="relative rounded-3xl overflow-hidden border border-white/15 bg-[#181D22] shadow-industrial">
-                  <img src="${escapeAttr(data.home.heroImage)}" alt="${escapeAttr(t(data.home.headlineAr, data.home.headlineEn))}" class="w-full h-72 sm:h-96 object-cover" onerror="this.src='https://placehold.co/800x600/181D22/127A7E?text=AL-QALAB+CONCRETE'" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-[#111417] via-transparent to-transparent"></div>
+                  <div class="w-full h-72 sm:h-96 bg-[#12161A]">
+                    ${renderLiveImageBox(
+                      data.home.heroImage,
+                      'home.heroImage',
+                      t('صورة الواجهة الرئيسية', 'Hero Image'),
+                      'w-full h-full object-cover',
+                      'https://placehold.co/800x600/181D22/127A7E?text=AL-QALAB+CONCRETE'
+                    )}
+                  </div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#111417] via-transparent to-transparent pointer-events-none"></div>
                   <div class="absolute bottom-4 start-4 end-4 flex items-center justify-between gap-3 bg-[#111417]/85 backdrop-blur-md border border-white/10 rounded-2xl p-4">
                     <div class="w-12 h-12 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0">
                       ${logoMarkup}
@@ -1076,12 +1381,20 @@
             </div>
 
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-12">
-              ${(data.home.metrics || []).map(m => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl p-5 hover:border-[#127A7E]/50 transition">
-                  <div class="text-2xl sm:text-3xl font-black text-[#3AC2C7]">${escapeHtml(m.value)} <span class="text-xs font-bold text-slate-400">${escapeHtml(t(m.unitAr, m.unitEn))}</span></div>
-                  <div class="text-xs sm:text-sm font-bold text-slate-200 mt-1">${escapeHtml(t(m.labelAr, m.labelEn))}</div>
-                </div>
-              `).join('')}
+              ${(data.home.metrics || []).map((m, idx) => {
+                const valPath = `home.metrics[${idx}].value`;
+                const lblPath = currentLang === 'ar' ? `home.metrics[${idx}].labelAr` : `home.metrics[${idx}].labelEn`;
+                const unitPath = currentLang === 'ar' ? `home.metrics[${idx}].unitAr` : `home.metrics[${idx}].unitEn`;
+                return `
+                  <div class="bg-[#181D22] border border-white/10 rounded-2xl p-5 hover:border-[#127A7E]/50 transition">
+                    <div class="text-2xl sm:text-3xl font-black text-[#3AC2C7]">
+                      <span ${liveTextAttrs(valPath)} data-single-line="true">${escapeHtml(m.value)}</span>
+                      <span ${liveTextAttrs(unitPath)} data-single-line="true" class="text-xs font-bold text-slate-400">${escapeHtml(t(m.unitAr, m.unitEn))}</span>
+                    </div>
+                    <div ${liveTextAttrs(lblPath)} data-single-line="true" class="text-xs sm:text-sm font-bold text-slate-200 mt-1">${escapeHtml(t(m.labelAr, m.labelEn))}</div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
         </section>
@@ -1098,20 +1411,26 @@
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              ${featuredServices.map(srv => `
-                <div onclick="openServiceDetail('${srv.id}')" class="group bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden transition cursor-pointer flex flex-col">
-                  <div class="h-44 overflow-hidden bg-[#12161A]">
-                    <img src="${escapeAttr(srv.image)}" alt="${escapeAttr(t(srv.titleAr, srv.titleEn))}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x400/181D22/127A7E?text=Service'" />
-                  </div>
-                  <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
-                    <div>
-                      <h3 class="text-lg font-extrabold text-white group-hover:text-[#3AC2C7] transition">${escapeHtml(t(srv.titleAr, srv.titleEn))}</h3>
-                      <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">${escapeHtml(t(srv.shortAr, srv.shortEn))}</p>
+              ${featuredServices.map((srv, idx) => {
+                const tPath = currentLang === 'ar' ? `services[${idx}].titleAr` : `services[${idx}].titleEn`;
+                const sPath = currentLang === 'ar' ? `services[${idx}].shortAr` : `services[${idx}].shortEn`;
+                return `
+                  <div onclick="if(!isLiveAdminMode() || !isInlineEditEnabled) openServiceDetail('${srv.id}');" class="group bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden transition flex flex-col ${isLiveAdminMode() && isInlineEditEnabled ? '' : 'cursor-pointer'}">
+                    <div class="h-44 overflow-hidden bg-[#12161A]">
+                      ${renderLiveImageBox(srv.image, `services[${idx}].image`, t(srv.titleAr, srv.titleEn), 'w-full h-full object-cover group-hover:scale-105 transition duration-300', 'https://placehold.co/600x400/181D22/127A7E?text=Service')}
                     </div>
-                    <span class="text-xs font-extrabold text-[#3AC2C7]">${escapeHtml(t('تفاصيل الخدمة', 'Service Details'))}</span>
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+                      <div>
+                        <h3 ${liveTextAttrs(tPath)} data-single-line="true" class="text-lg font-extrabold text-white group-hover:text-[#3AC2C7] transition">${escapeHtml(t(srv.titleAr, srv.titleEn))}</h3>
+                        <p ${liveTextAttrs(sPath)} class="text-sm text-slate-400 mt-1.5 leading-relaxed">${escapeHtml(t(srv.shortAr, srv.shortEn))}</p>
+                      </div>
+                      <button type="button" onclick="event.stopPropagation(); openServiceDetail('${srv.id}');" class="text-start text-xs font-extrabold text-[#3AC2C7] hover:underline cursor-pointer">
+                        ${escapeHtml(t('تفاصيل الخدمة', 'Service Details'))}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </div>
 
@@ -1126,21 +1445,25 @@
               </button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              ${featuredProducts.map(prd => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl p-5 flex flex-col justify-between space-y-4">
-                  <div class="space-y-2">
-                    <span class="inline-block px-2.5 py-1 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-[11px] font-bold">
-                      ${escapeHtml(t(prd.categoryAr, prd.categoryEn))}
-                    </span>
-                    <h3 class="text-lg font-extrabold text-white">${escapeHtml(t(prd.nameAr, prd.nameEn))}</h3>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(prd.specsAr, prd.specsEn))}</p>
+              ${featuredProducts.map((prd, idx) => {
+                const nPath = currentLang === 'ar' ? `products[${idx}].nameAr` : `products[${idx}].nameEn`;
+                const spPath = currentLang === 'ar' ? `products[${idx}].specsAr` : `products[${idx}].specsEn`;
+                return `
+                  <div class="bg-[#181D22] border border-white/10 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                      <span class="inline-block px-2.5 py-1 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-[11px] font-bold">
+                        ${escapeHtml(t(prd.categoryAr, prd.categoryEn))}
+                      </span>
+                      <h3 ${liveTextAttrs(nPath)} data-single-line="true" class="text-lg font-extrabold text-white">${escapeHtml(t(prd.nameAr, prd.nameEn))}</h3>
+                      <p ${liveTextAttrs(spPath)} class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(prd.specsAr, prd.specsEn))}</p>
+                    </div>
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold">
+                      <span class="text-slate-400">${escapeHtml(t('المقاومة:', 'Strength:'))} <strong ${liveTextAttrs(`products[${idx}].strength`)} data-single-line="true" class="text-white">${escapeHtml(prd.strength)}</strong></span>
+                      <span class="text-slate-400">${escapeHtml(t('اللدونة:', 'Slump:'))} <strong ${liveTextAttrs(`products[${idx}].slump`)} data-single-line="true" class="text-white">${escapeHtml(prd.slump)}</strong></span>
+                    </div>
                   </div>
-                  <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold">
-                    <span class="text-slate-400">${escapeHtml(t('المقاومة:', 'Strength:'))} <strong class="text-white">${escapeHtml(prd.strength)}</strong></span>
-                    <span class="text-slate-400">${escapeHtml(t('اللدونة:', 'Slump:'))} <strong class="text-white">${escapeHtml(prd.slump)}</strong></span>
-                  </div>
-                </div>
-              `).join('')}
+                `;
+              }).join('')}
             </div>
           </div>
 
@@ -1160,7 +1483,7 @@
                      <p class="text-sm font-bold text-slate-300">${escapeHtml(t('لا توجد مشاريع مضافة بعد في السجل. يمكنك إضافة مشاريعك الفعلية من لوحة التحكم.', 'No projects added yet. Add your real projects from the CMS admin panel.'))}</p>
                    </div>`
                 : `<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                     ${latestProjects.map(prj => renderProjectCard(prj)).join('')}
+                     ${latestProjects.map((prj, idx) => renderProjectCard(prj, idx)).join('')}
                    </div>`
             }
           </div>
@@ -1170,6 +1493,13 @@
 
     function renderAboutPage(data) {
       const a = data.about;
+      const ovPath = currentLang === 'ar' ? 'about.overviewAr' : 'about.overviewEn';
+      const hisPath = currentLang === 'ar' ? 'about.historyAr' : 'about.historyEn';
+      const visPath = currentLang === 'ar' ? 'about.visionAr' : 'about.visionEn';
+      const misPath = currentLang === 'ar' ? 'about.missionAr' : 'about.missionEn';
+      const goalPath = currentLang === 'ar' ? 'about.goalsAr' : 'about.goalsEn';
+      const strPath = currentLang === 'ar' ? 'about.strengthsAr' : 'about.strengthsEn';
+
       return `
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
           ${renderSectionHeader(
@@ -1184,61 +1514,70 @@
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-3">
               <h2 class="text-xl font-extrabold text-white">${escapeHtml(t('نبذة تعريفية عن الشركة', 'Company Overview'))}</h2>
-              <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.overviewAr, a.overviewEn))}</p>
+              <p ${liveTextAttrs(ovPath)} class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.overviewAr, a.overviewEn))}</p>
             </div>
             <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-3">
               <h2 class="text-xl font-extrabold text-white">${escapeHtml(t('تاريخ التأسيس والمسيرة', 'Founding History'))}</h2>
-              <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.historyAr, a.historyEn))}</p>
+              <p ${liveTextAttrs(hisPath)} class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.historyAr, a.historyEn))}</p>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="bg-[#181D22] border-s-4 border-[#127A7E] rounded-2xl p-6 space-y-2">
               <h3 class="text-lg font-extrabold text-[#3AC2C7]">${escapeHtml(t('الرؤية', 'Our Vision'))}</h3>
-              <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.visionAr, a.visionEn))}</p>
+              <p ${liveTextAttrs(visPath)} class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.visionAr, a.visionEn))}</p>
             </div>
             <div class="bg-[#181D22] border-s-4 border-[#444A50] rounded-2xl p-6 space-y-2">
               <h3 class="text-lg font-extrabold text-white">${escapeHtml(t('الرسالة', 'Our Mission'))}</h3>
-              <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.missionAr, a.missionEn))}</p>
+              <p ${liveTextAttrs(misPath)} class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.missionAr, a.missionEn))}</p>
             </div>
           </div>
 
           <div class="space-y-6">
             <h2 class="text-2xl font-black text-white">${escapeHtml(t('قيمنا المؤسسية', 'Core Values'))}</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              ${(a.values || []).map(val => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl p-5 space-y-2">
-                  <div class="w-2.5 h-2.5 rounded-full bg-[#127A7E]"></div>
-                  <h3 class="text-base font-extrabold text-white">${escapeHtml(t(val.titleAr, val.titleEn))}</h3>
-                  <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(val.descAr, val.descEn))}</p>
-                </div>
-              `).join('')}
+              ${(a.values || []).map((val, idx) => {
+                const vtPath = currentLang === 'ar' ? `about.values[${idx}].titleAr` : `about.values[${idx}].titleEn`;
+                const vdPath = currentLang === 'ar' ? `about.values[${idx}].descAr` : `about.values[${idx}].descEn`;
+                return `
+                  <div class="bg-[#181D22] border border-white/10 rounded-2xl p-5 space-y-2">
+                    <div class="w-2.5 h-2.5 rounded-full bg-[#127A7E]"></div>
+                    <h3 ${liveTextAttrs(vtPath)} data-single-line="true" class="text-base font-extrabold text-white">${escapeHtml(t(val.titleAr, val.titleEn))}</h3>
+                    <p ${liveTextAttrs(vdPath)} class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(val.descAr, val.descEn))}</p>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-3">
               <h3 class="text-lg font-extrabold text-white">${escapeHtml(t('أهداف الشركة واستراتيجيتها', 'Strategic Goals & Strategy'))}</h3>
-              <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.goalsAr, a.goalsEn))}</p>
+              <p ${liveTextAttrs(goalPath)} class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.goalsAr, a.goalsEn))}</p>
             </div>
             <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-3">
               <h3 class="text-lg font-extrabold text-white">${escapeHtml(t('نقاط القوة والتميز', 'Key Strengths & Differentiators'))}</h3>
-              <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.strengthsAr, a.strengthsEn))}</p>
+              <p ${liveTextAttrs(strPath)} class="text-sm text-slate-300 leading-relaxed">${escapeHtml(t(a.strengthsAr, a.strengthsEn))}</p>
             </div>
           </div>
 
           <div class="space-y-6">
             <h2 class="text-2xl font-black text-white">${escapeHtml(t('فريق العمل والإدارة', 'Leadership & Team'))}</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-              ${(a.team || []).map(member => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-2">
-                  <span class="inline-block px-2.5 py-1 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-xs font-bold">
-                    ${escapeHtml(t(member.roleAr, member.roleEn))}
-                  </span>
-                  <h3 class="text-lg font-extrabold text-white">${escapeHtml(t(member.nameAr, member.nameEn))}</h3>
-                  <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(member.bioAr, member.bioEn))}</p>
-                </div>
-              `).join('')}
+              ${(a.team || []).map((member, idx) => {
+                const mnPath = currentLang === 'ar' ? `about.team[${idx}].nameAr` : `about.team[${idx}].nameEn`;
+                const mrPath = currentLang === 'ar' ? `about.team[${idx}].roleAr` : `about.team[${idx}].roleEn`;
+                const mbPath = currentLang === 'ar' ? `about.team[${idx}].bioAr` : `about.team[${idx}].bioEn`;
+                return `
+                  <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-2">
+                    <span ${liveTextAttrs(mrPath)} data-single-line="true" class="inline-block px-2.5 py-1 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-xs font-bold">
+                      ${escapeHtml(t(member.roleAr, member.roleEn))}
+                    </span>
+                    <h3 ${liveTextAttrs(mnPath)} data-single-line="true" class="text-lg font-extrabold text-white">${escapeHtml(t(member.nameAr, member.nameEn))}</h3>
+                    <p ${liveTextAttrs(mbPath)} class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(member.bioAr, member.bioEn))}</p>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
         </section>
@@ -1258,27 +1597,31 @@
           )}
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            ${data.services.map(srv => `
-              <div class="bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden flex flex-col justify-between transition">
-                <div>
-                  <div class="h-48 overflow-hidden bg-[#12161A]">
-                    <img src="${escapeAttr(srv.image)}" alt="${escapeAttr(t(srv.titleAr, srv.titleEn))}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/181D22/127A7E?text=Service'" />
+            ${data.services.map((srv, idx) => {
+              const tPath = currentLang === 'ar' ? `services[${idx}].titleAr` : `services[${idx}].titleEn`;
+              const sPath = currentLang === 'ar' ? `services[${idx}].shortAr` : `services[${idx}].shortEn`;
+              return `
+                <div class="bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden flex flex-col justify-between transition">
+                  <div>
+                    <div class="h-48 overflow-hidden bg-[#12161A]">
+                      ${renderLiveImageBox(srv.image, `services[${idx}].image`, t(srv.titleAr, srv.titleEn), 'w-full h-full object-cover', 'https://placehold.co/600x400/181D22/127A7E?text=Service')}
+                    </div>
+                    <div class="p-6 space-y-3">
+                      <h2 ${liveTextAttrs(tPath)} data-single-line="true" class="text-xl font-extrabold text-white">${escapeHtml(t(srv.titleAr, srv.titleEn))}</h2>
+                      <p ${liveTextAttrs(sPath)} class="text-sm text-slate-400 leading-relaxed">${escapeHtml(t(srv.shortAr, srv.shortEn))}</p>
+                    </div>
                   </div>
-                  <div class="p-6 space-y-3">
-                    <h2 class="text-xl font-extrabold text-white">${escapeHtml(t(srv.titleAr, srv.titleEn))}</h2>
-                    <p class="text-sm text-slate-400 leading-relaxed">${escapeHtml(t(srv.shortAr, srv.shortEn))}</p>
+                  <div class="px-6 pb-6 pt-2 flex items-center justify-between gap-2">
+                    <button onclick="openServiceDetail('${srv.id}')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition cursor-pointer">
+                      ${escapeHtml(t('عرض التفاصيل', 'View Details'))}
+                    </button>
+                    <button onclick="openQuoteModal('${escapeAttr(t(srv.titleAr, srv.titleEn))}')" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-bold text-white transition cursor-pointer">
+                      ${escapeHtml(t('طلب الخدمة', 'Request Service'))}
+                    </button>
                   </div>
                 </div>
-                <div class="px-6 pb-6 pt-2 flex items-center justify-between gap-2">
-                  <button onclick="openServiceDetail('${srv.id}')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition cursor-pointer">
-                    ${escapeHtml(t('عرض التفاصيل', 'View Details'))}
-                  </button>
-                  <button onclick="openQuoteModal('${escapeAttr(t(srv.titleAr, srv.titleEn))}')" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-bold text-white transition cursor-pointer">
-                    ${escapeHtml(t('طلب الخدمة', 'Request Service'))}
-                  </button>
-                </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </section>
       `;
@@ -1341,32 +1684,37 @@
         return `<div class="col-span-full text-center py-10 text-slate-400 text-sm">${escapeHtml(t('لا توجد منتجات ضمن هذا التصنيف.', 'No products found in this category.'))}</div>`;
       }
 
-      return filtered.map(prd => `
-        <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col sm:flex-row">
-          <div class="sm:w-48 h-48 sm:h-auto shrink-0 bg-[#12161A]">
-            <img src="${escapeAttr(prd.image)}" alt="${escapeAttr(t(prd.nameAr, prd.nameEn))}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/500x500/181D22/127A7E?text=Concrete'" />
-          </div>
-          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
-            <div class="space-y-2">
-              <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-[11px] font-bold">
-                ${escapeHtml(t(prd.categoryAr, prd.categoryEn))}
-              </span>
-              <h3 class="text-lg font-extrabold text-white">${escapeHtml(t(prd.nameAr, prd.nameEn))}</h3>
-              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(prd.specsAr, prd.specsEn))}</p>
+      return filtered.map(prd => {
+        const idx = products.findIndex(item => item.id === prd.id);
+        const nPath = currentLang === 'ar' ? `products[${idx}].nameAr` : `products[${idx}].nameEn`;
+        const spPath = currentLang === 'ar' ? `products[${idx}].specsAr` : `products[${idx}].specsEn`;
+        return `
+          <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col sm:flex-row">
+            <div class="sm:w-48 h-48 sm:h-auto shrink-0 bg-[#12161A]">
+              ${renderLiveImageBox(prd.image, `products[${idx}].image`, t(prd.nameAr, prd.nameEn), 'w-full h-full object-cover', 'https://placehold.co/500x500/181D22/127A7E?text=Concrete')}
             </div>
-            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="bg-[#12161A] px-3 py-1.5 rounded-lg border border-white/5">
-                <span class="text-slate-400">${escapeHtml(t('مقاومة الانضغاط:', 'Compressive Strength:'))}</span>
-                <strong class="text-[#3AC2C7] ms-1">${escapeHtml(prd.strength)}</strong>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-2">
+                <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-[11px] font-bold">
+                  ${escapeHtml(t(prd.categoryAr, prd.categoryEn))}
+                </span>
+                <h3 ${liveTextAttrs(nPath)} data-single-line="true" class="text-lg font-extrabold text-white">${escapeHtml(t(prd.nameAr, prd.nameEn))}</h3>
+                <p ${liveTextAttrs(spPath)} class="text-xs sm:text-sm text-slate-400 leading-relaxed">${escapeHtml(t(prd.specsAr, prd.specsEn))}</p>
               </div>
-              <div class="bg-[#12161A] px-3 py-1.5 rounded-lg border border-white/5">
-                <span class="text-slate-400">${escapeHtml(t('الهبوط / اللدونة:', 'Slump:'))}</span>
-                <strong class="text-white ms-1">${escapeHtml(prd.slump)}</strong>
+              <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="bg-[#12161A] px-3 py-1.5 rounded-lg border border-white/5">
+                  <span class="text-slate-400">${escapeHtml(t('مقاومة الانضغاط:', 'Compressive Strength:'))}</span>
+                  <strong ${liveTextAttrs(`products[${idx}].strength`)} data-single-line="true" class="text-[#3AC2C7] ms-1">${escapeHtml(prd.strength)}</strong>
+                </div>
+                <div class="bg-[#12161A] px-3 py-1.5 rounded-lg border border-white/5">
+                  <span class="text-slate-400">${escapeHtml(t('الهبوط / اللدونة:', 'Slump:'))}</span>
+                  <strong ${liveTextAttrs(`products[${idx}].slump`)} data-single-line="true" class="text-white ms-1">${escapeHtml(prd.slump)}</strong>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function bindProductFilters(data) {
@@ -1412,11 +1760,13 @@
       `;
     }
 
-    function renderProjectCard(prj) {
+    function renderProjectCard(prj, idx = 0) {
+      const tPath = currentLang === 'ar' ? `projects[${idx}].titleAr` : `projects[${idx}].titleEn`;
+      const lPath = currentLang === 'ar' ? `projects[${idx}].locationAr` : `projects[${idx}].locationEn`;
       return `
-        <div onclick="openProjectDetail('${prj.id}')" class="group bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden transition cursor-pointer flex flex-col">
+        <div onclick="if(!isLiveAdminMode() || !isInlineEditEnabled) openProjectDetail('${prj.id}');" class="group bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden transition flex flex-col ${isLiveAdminMode() && isInlineEditEnabled ? '' : 'cursor-pointer'}">
           <div class="h-48 overflow-hidden bg-[#12161A]">
-            <img src="${escapeAttr(prj.image || '23.jpg')}" alt="${escapeAttr(t(prj.titleAr, prj.titleEn))}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x400/181D22/127A7E?text=Project'" />
+            ${renderLiveImageBox(prj.image || '23.jpg', `projects[${idx}].image`, t(prj.titleAr, prj.titleEn), 'w-full h-full object-cover group-hover:scale-105 transition duration-300', 'https://placehold.co/600x400/181D22/127A7E?text=Project')}
           </div>
           <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
             <div class="space-y-1.5">
@@ -1424,10 +1774,12 @@
                 <span class="px-2.5 py-0.5 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7]">${escapeHtml(t(prj.categoryAr, prj.categoryEn))}</span>
                 <span class="text-slate-400">${escapeHtml(t(prj.serviceTypeAr, prj.serviceTypeEn))}</span>
               </div>
-              <h3 class="text-lg font-extrabold text-white group-hover:text-[#3AC2C7] transition">${escapeHtml(t(prj.titleAr, prj.titleEn))}</h3>
-              <p class="text-xs text-slate-400">${escapeHtml(t('الموقع:', 'Location:'))} ${escapeHtml(t(prj.locationAr, prj.locationEn))}</p>
+              <h3 ${liveTextAttrs(tPath)} data-single-line="true" class="text-lg font-extrabold text-white group-hover:text-[#3AC2C7] transition">${escapeHtml(t(prj.titleAr, prj.titleEn))}</h3>
+              <p class="text-xs text-slate-400">${escapeHtml(t('الموقع:', 'Location:'))} <span ${liveTextAttrs(lPath)} data-single-line="true">${escapeHtml(t(prj.locationAr, prj.locationEn))}</span></p>
             </div>
-            <span class="text-xs font-extrabold text-[#3AC2C7]">${escapeHtml(t('فتح تفاصيل المشروع ←', 'Open Project Details →'))}</span>
+            <button type="button" onclick="event.stopPropagation(); openProjectDetail('${prj.id}');" class="text-start text-xs font-extrabold text-[#3AC2C7] hover:underline cursor-pointer">
+              ${escapeHtml(t('فتح تفاصيل المشروع ←', 'Open Project Details →'))}
+            </button>
           </div>
         </div>
       `;
@@ -1445,7 +1797,10 @@
           </div>
         `;
       }
-      return filtered.map(prj => renderProjectCard(prj)).join('');
+      return filtered.map(prj => {
+        const realIdx = projects.findIndex(item => item.id === prj.id);
+        return renderProjectCard(prj, realIdx >= 0 ? realIdx : 0);
+      }).join('');
     }
 
     function bindProjectFilters(data) {
@@ -1500,25 +1855,30 @@
           )}
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            ${data.equipment.map(eq => `
-              <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
-                <div class="h-52 bg-[#12161A] overflow-hidden">
-                  <img src="${escapeAttr(eq.image)}" alt="${escapeAttr(t(eq.titleAr, eq.titleEn))}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/700x400/181D22/127A7E?text=Equipment'" />
-                </div>
-                <div class="p-6 flex-1 flex flex-col justify-between space-y-3">
-                  <div class="space-y-2">
-                    <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-xs font-bold">
-                      ${escapeHtml(t(eq.categoryAr, eq.categoryEn))}
-                    </span>
-                    <h2 class="text-xl font-extrabold text-white">${escapeHtml(t(eq.titleAr, eq.titleEn))}</h2>
-                    <p class="text-sm text-slate-400 leading-relaxed">${escapeHtml(t(eq.descAr, eq.descEn))}</p>
+            ${data.equipment.map((eq, idx) => {
+              const tPath = currentLang === 'ar' ? `equipment[${idx}].titleAr` : `equipment[${idx}].titleEn`;
+              const dPath = currentLang === 'ar' ? `equipment[${idx}].descAr` : `equipment[${idx}].descEn`;
+              const cPath = currentLang === 'ar' ? `equipment[${idx}].capacityAr` : `equipment[${idx}].capacityEn`;
+              return `
+                <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+                  <div class="h-52 bg-[#12161A] overflow-hidden">
+                    ${renderLiveImageBox(eq.image, `equipment[${idx}].image`, t(eq.titleAr, eq.titleEn), 'w-full h-full object-cover', 'https://placehold.co/700x400/181D22/127A7E?text=Equipment')}
                   </div>
-                  <div class="pt-3 border-t border-white/10 text-xs font-bold text-[#3AC2C7]">
-                    ${escapeHtml(t('الطاقة والإمكانيات:', 'Capacity & Capability:'))} <span class="text-slate-200">${escapeHtml(t(eq.capacityAr, eq.capacityEn))}</span>
+                  <div class="p-6 flex-1 flex flex-col justify-between space-y-3">
+                    <div class="space-y-2">
+                      <span class="inline-block px-2.5 py-0.5 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] text-xs font-bold">
+                        ${escapeHtml(t(eq.categoryAr, eq.categoryEn))}
+                      </span>
+                      <h2 ${liveTextAttrs(tPath)} data-single-line="true" class="text-xl font-extrabold text-white">${escapeHtml(t(eq.titleAr, eq.titleEn))}</h2>
+                      <p ${liveTextAttrs(dPath)} class="text-sm text-slate-400 leading-relaxed">${escapeHtml(t(eq.descAr, eq.descEn))}</p>
+                    </div>
+                    <div class="pt-3 border-t border-white/10 text-xs font-bold text-[#3AC2C7]">
+                      ${escapeHtml(t('الطاقة والإمكانيات:', 'Capacity & Capability:'))} <span ${liveTextAttrs(cPath)} data-single-line="true" class="text-slate-200">${escapeHtml(t(eq.capacityAr, eq.capacityEn))}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </section>
       `;
@@ -1527,10 +1887,30 @@
     function renderQualityPage(data) {
       const q = data.quality;
       const pillars = [
-        { title: t(q.standardsTitleAr, q.standardsTitleEn), desc: t(q.standardsDescAr, q.standardsDescEn), badge: '01' },
-        { title: t(q.labTitleAr, q.labTitleEn), desc: t(q.labDescAr, q.labDescEn), badge: '02' },
-        { title: t(q.safetyTitleAr, q.safetyTitleEn), desc: t(q.safetyDescAr, q.safetyDescEn), badge: '03' },
-        { title: t(q.complianceTitleAr, q.complianceTitleEn), desc: t(q.complianceDescAr, q.complianceDescEn), badge: '04' }
+        {
+          title: t(q.standardsTitleAr, q.standardsTitleEn),
+          desc: t(q.standardsDescAr, q.standardsDescEn),
+          descPath: currentLang === 'ar' ? 'quality.standardsDescAr' : 'quality.standardsDescEn',
+          badge: '01'
+        },
+        {
+          title: t(q.labTitleAr, q.labTitleEn),
+          desc: t(q.labDescAr, q.labDescEn),
+          descPath: currentLang === 'ar' ? 'quality.labDescAr' : 'quality.labDescEn',
+          badge: '02'
+        },
+        {
+          title: t(q.safetyTitleAr, q.safetyTitleEn),
+          desc: t(q.safetyDescAr, q.safetyDescEn),
+          descPath: currentLang === 'ar' ? 'quality.safetyDescAr' : 'quality.safetyDescEn',
+          badge: '03'
+        },
+        {
+          title: t(q.complianceTitleAr, q.complianceTitleEn),
+          desc: t(q.complianceDescAr, q.complianceDescEn),
+          descPath: currentLang === 'ar' ? 'quality.complianceDescAr' : 'quality.complianceDescEn',
+          badge: '04'
+        }
       ];
 
       return `
@@ -1551,7 +1931,7 @@
                   ${p.badge}
                 </div>
                 <h2 class="text-xl font-extrabold text-white">${escapeHtml(p.title)}</h2>
-                <p class="text-sm text-slate-300 leading-relaxed">${escapeHtml(p.desc)}</p>
+                <p ${liveTextAttrs(p.descPath)} class="text-sm text-slate-300 leading-relaxed">${escapeHtml(p.desc)}</p>
               </div>
             `).join('')}
           </div>
@@ -1572,26 +1952,32 @@
           )}
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            ${data.news.map(item => `
-              <article onclick="openArticleDetail('${item.id}')" class="group bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer transition">
-                <div>
-                  <div class="h-48 bg-[#12161A] overflow-hidden">
-                    <img src="${escapeAttr(item.image || 'https://placehold.co/600x400/181D22/127A7E?text=Article')}" alt="${escapeAttr(t(item.titleAr, item.titleEn))}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.src='https://placehold.co/600x400/181D22/127A7E?text=Article'" />
-                  </div>
-                  <div class="p-6 space-y-2.5">
-                    <div class="flex items-center justify-between text-xs text-slate-400">
-                      <span class="px-2.5 py-0.5 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] font-bold">${escapeHtml(t(item.typeAr, item.typeEn))}</span>
-                      <span>${escapeHtml(item.date || '')}</span>
+            ${data.news.map((item, idx) => {
+              const tPath = currentLang === 'ar' ? `news[${idx}].titleAr` : `news[${idx}].titleEn`;
+              const sPath = currentLang === 'ar' ? `news[${idx}].summaryAr` : `news[${idx}].summaryEn`;
+              return `
+                <article onclick="if(!isLiveAdminMode() || !isInlineEditEnabled) openArticleDetail('${item.id}');" class="group bg-[#181D22] border border-white/10 hover:border-[#127A7E]/60 rounded-2xl overflow-hidden flex flex-col justify-between transition ${isLiveAdminMode() && isInlineEditEnabled ? '' : 'cursor-pointer'}">
+                  <div>
+                    <div class="h-48 bg-[#12161A] overflow-hidden">
+                      ${renderLiveImageBox(item.image || 'https://placehold.co/600x400/181D22/127A7E?text=Article', `news[${idx}].image`, t(item.titleAr, item.titleEn), 'w-full h-full object-cover group-hover:scale-105 transition duration-300', 'https://placehold.co/600x400/181D22/127A7E?text=Article')}
                     </div>
-                    <h2 class="text-lg font-extrabold text-white group-hover:text-[#3AC2C7] transition">${escapeHtml(t(item.titleAr, item.titleEn))}</h2>
-                    <p class="text-sm text-slate-400 leading-relaxed">${escapeHtml(t(item.summaryAr, item.summaryEn))}</p>
+                    <div class="p-6 space-y-2.5">
+                      <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span class="px-2.5 py-0.5 rounded-lg bg-[#127A7E]/20 text-[#3AC2C7] font-bold">${escapeHtml(t(item.typeAr, item.typeEn))}</span>
+                        <span>${escapeHtml(item.date || '')}</span>
+                      </div>
+                      <h2 ${liveTextAttrs(tPath)} data-single-line="true" class="text-lg font-extrabold text-white group-hover:text-[#3AC2C7] transition">${escapeHtml(t(item.titleAr, item.titleEn))}</h2>
+                      <p ${liveTextAttrs(sPath)} class="text-sm text-slate-400 leading-relaxed">${escapeHtml(t(item.summaryAr, item.summaryEn))}</p>
+                    </div>
                   </div>
-                </div>
-                <div class="px-6 pb-5 text-xs font-extrabold text-[#3AC2C7]">
-                  ${escapeHtml(t('قراءة المقال كاملاً ←', 'Read Full Article →'))}
-                </div>
-              </article>
-            `).join('')}
+                  <div class="px-6 pb-5">
+                    <button type="button" onclick="event.stopPropagation(); openArticleDetail('${item.id}');" class="text-xs font-extrabold text-[#3AC2C7] hover:underline cursor-pointer">
+                      ${escapeHtml(t('قراءة المقال كاملاً ←', 'Read Full Article →'))}
+                    </button>
+                  </div>
+                </article>
+              `;
+            }).join('')}
           </div>
         </section>
       `;
@@ -1618,6 +2004,8 @@
       const c = data.contact;
       const waClean = (c.whatsappNumber || '').replace(/[^\d]/g, '');
       const waUrl = waClean ? `https://wa.me/${waClean}` : '#';
+      const addrPath = currentLang === 'ar' ? 'contact.addressAr' : 'contact.addressEn';
+      const locPath = currentLang === 'ar' ? 'contact.plantsLocationsAr' : 'contact.plantsLocationsEn';
 
       return `
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
@@ -1637,19 +2025,19 @@
                 <div class="space-y-3 text-sm text-slate-300">
                   <div>
                     <div class="text-xs text-slate-400 font-bold">${escapeHtml(t('العنوان', 'Address'))}</div>
-                    <div>${escapeHtml(t(c.addressAr, c.addressEn))}</div>
+                    <div ${liveTextAttrs(addrPath)}>${escapeHtml(t(c.addressAr, c.addressEn))}</div>
                   </div>
                   <div>
                     <div class="text-xs text-slate-400 font-bold">${escapeHtml(t('مواقع المعامل', 'Plant Locations'))}</div>
-                    <div>${escapeHtml(t(c.plantsLocationsAr, c.plantsLocationsEn))}</div>
+                    <div ${liveTextAttrs(locPath)}>${escapeHtml(t(c.plantsLocationsAr, c.plantsLocationsEn))}</div>
                   </div>
                   <div>
                     <div class="text-xs text-slate-400 font-bold">${escapeHtml(t('أرقام الهواتف', 'Phone Numbers'))}</div>
-                    <div dir="ltr" class="text-start font-semibold text-[#3AC2C7]">${escapeHtml(c.phone1)} ${c.phone2 ? ' / ' + escapeHtml(c.phone2) : ''}</div>
+                    <div dir="ltr" class="text-start font-semibold text-[#3AC2C7]"><span ${liveTextAttrs('contact.phone1')} data-single-line="true">${escapeHtml(c.phone1)}</span> ${c.phone2 ? ' / ' + escapeHtml(c.phone2) : ''}</div>
                   </div>
                   <div>
                     <div class="text-xs text-slate-400 font-bold">${escapeHtml(t('البريد الإلكتروني', 'Email'))}</div>
-                    <div>${escapeHtml(c.email)}</div>
+                    <div ${liveTextAttrs('contact.email')} data-single-line="true">${escapeHtml(c.email)}</div>
                   </div>
                 </div>
 
@@ -1778,7 +2166,12 @@
 
     function renderFooter() {
       const data = getActiveSiteData();
-      document.getElementById('footer-about-summary').textContent = t(data.about.overviewAr, data.about.overviewEn);
+      const ovPath = currentLang === 'ar' ? 'about.overviewAr' : 'about.overviewEn';
+      const fSummary = document.getElementById('footer-about-summary');
+      fSummary.textContent = t(data.about.overviewAr, data.about.overviewEn);
+      fSummary.setAttribute('data-live-text', ovPath);
+      fSummary.contentEditable = isLiveAdminMode() && isInlineEditEnabled ? 'true' : 'false';
+
       document.getElementById('footer-links-title').textContent = t('روابط الموقع', 'Quick Links');
       document.getElementById('footer-services-title').textContent = t('خدماتنا', 'Our Services');
       document.getElementById('footer-contact-title').textContent = t('تواصل معنا', 'Contact Us');
@@ -1813,56 +2206,67 @@
         `© ${new Date().getFullYear()} ${data.branding.brandNameAr}. جميع الحقوق محفوظة.`,
         `© ${new Date().getFullYear()} ${data.branding.brandNameEn}. All rights reserved.`
       );
-      document.getElementById('footer-seo-note').textContent = t('منصة متكاملة قابلة للإدارة الكاملة', 'Full CMS-Driven Corporate Platform');
+      document.getElementById('footer-seo-note').textContent = t('منصة متكاملة قابلة للتحرير المباشر', 'Live-Editable Corporate Platform');
     }
 
+    /* =====================================================================
+       CONTROL PANEL FLOW: Opens the full live public website + inline edit
+       + optional 16-tab drawer modal
+       ===================================================================== */
     function openCmsPortal() {
-      document.getElementById('cms-modal').classList.remove('hidden');
       syncCmsChromeLabels();
       if (activeCmsUser) {
-        showCmsWorkspace();
+        isPreviewingDraft = false;
+        isInlineEditEnabled = true;
+        applyBrandingAndSeo();
+        renderAll();
+        showToast(t('الموقع مفتوح أمامك للتحرير المباشر وتغيير النصوص والصور.', 'Live site open for direct text & image editing.'), 'info');
       } else {
-        showCmsLoginScreen();
+        openCmsLoginModal();
       }
     }
 
-    function closeCmsPortal() {
-      document.getElementById('cms-modal').classList.add('hidden');
+    function openCmsLoginModal() {
+      syncCmsChromeLabels();
+      document.getElementById('cms-login-error').classList.add('hidden');
+      document.getElementById('cms-login-form').reset();
+      document.getElementById('cms-login-modal').classList.remove('hidden');
+    }
+
+    function closeCmsLoginModal() {
+      document.getElementById('cms-login-modal').classList.add('hidden');
+    }
+
+    function openCmsDrawerModal() {
+      if (!activeCmsUser) {
+        openCmsLoginModal();
+        return;
+      }
+      syncCmsChromeLabels();
+      renderCmsSidebar();
+      renderCmsActiveTab();
+      document.getElementById('cms-drawer-modal').classList.remove('hidden');
+    }
+
+    function closeCmsDrawerModal() {
+      document.getElementById('cms-drawer-modal').classList.add('hidden');
+      applyBrandingAndSeo();
+      renderAll();
     }
 
     function syncCmsChromeLabels() {
-      document.getElementById('cms-header-title').textContent = t('لوحة التحكم الإدارية', 'Admin Control Panel');
+      document.getElementById('cms-header-title').textContent = t('إدارة الأقسام والبيانات', 'Sections & Data Manager');
+      document.getElementById('cms-btn-back-live').textContent = t('العودة للموقع المباشر', 'Back to Live Site');
       document.getElementById('cms-btn-preview').textContent = t('معاينة التعديلات', 'Preview Draft');
       document.getElementById('cms-btn-publish').textContent = t('حفظ ونشر فوراً', 'Save & Publish');
-      document.getElementById('cms-btn-logout').textContent = t('تسجيل خروج', 'Logout');
-      document.getElementById('cms-btn-back-site').textContent = t('العودة للموقع', 'Back to Site');
-      document.getElementById('cms-btn-close-login').textContent = t('العودة للموقع', 'Back to Site');
-      document.getElementById('cms-login-heading').textContent = t('تسجيل الدخول', 'Sign In');
+      document.getElementById('cms-login-heading').textContent = t('تسجيل الدخول للتحكم', 'Control Panel Sign In');
+      document.getElementById('cms-login-sub').textContent = t('يفتح الموقع كما يظهر للعامة مع إمكانية تعديل أي جزء أو صورة', 'Opens the public site with live text & image editing');
       document.getElementById('cms-login-user-label').textContent = t('المستخدم', 'Username');
       document.getElementById('cms-login-pass-label').textContent = t('الرمز', 'Password');
       document.getElementById('cms-login-submit').textContent = t('دخول', 'Login');
       if (activeCmsUser) {
         document.getElementById('cms-active-user-badge').textContent = `${activeCmsUser.username} — ${t(activeCmsUser.roleLabelAr, activeCmsUser.roleLabelEn)}`;
       }
-    }
-
-    function showCmsLoginScreen() {
-      document.getElementById('cms-login-screen').classList.remove('hidden');
-      document.getElementById('cms-workspace').classList.add('hidden');
-      document.getElementById('cms-toolbar-actions').classList.add('hidden');
-      document.getElementById('cms-login-top-close').classList.remove('hidden');
-      document.getElementById('cms-login-error').classList.add('hidden');
-      document.getElementById('cms-login-form').reset();
-    }
-
-    function showCmsWorkspace() {
-      document.getElementById('cms-login-screen').classList.add('hidden');
-      document.getElementById('cms-workspace').classList.remove('hidden');
-      document.getElementById('cms-toolbar-actions').classList.remove('hidden');
-      document.getElementById('cms-login-top-close').classList.add('hidden');
-      syncCmsChromeLabels();
-      renderCmsSidebar();
-      renderCmsActiveTab();
     }
 
     function handleCmsLogin(e) {
@@ -1878,10 +2282,15 @@
       const matched = candidatePool.find(u => u.username === username && u.password === password);
       if (matched) {
         activeCmsUser = matched;
+        isPreviewingDraft = false;
+        isInlineEditEnabled = true;
         localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ username: matched.username }));
         errEl.classList.add('hidden');
-        addAuditLog(`تسجيل دخول المستخدم ${matched.username}`, `User ${matched.username} logged in`);
-        showCmsWorkspace();
+        closeCmsLoginModal();
+        addAuditLog(`دخول لوحة التحكم المباشرة (${matched.username})`, `Entered live control panel (${matched.username})`);
+        applyBrandingAndSeo();
+        renderAll();
+        showToast(t('مرحباً بك! يمكنك الآن تعديل أي نص أو تغيير أي صورة مباشرة على الموقع.', 'Welcome! Click any text or image directly on the site to edit.'), 'success');
       } else {
         errEl.textContent = t('بيانات الدخول غير صحيحة', 'Invalid credentials');
         errEl.classList.remove('hidden');
@@ -1890,14 +2299,15 @@
 
     function logoutCms() {
       if (activeCmsUser) {
-        addAuditLog(`تسجيل خروج المستخدم ${activeCmsUser.username}`, `User ${activeCmsUser.username} logged out`);
+        addAuditLog(`خروج من لوحة التحكم (${activeCmsUser.username})`, `Logged out of control panel (${activeCmsUser.username})`);
       }
       activeCmsUser = null;
       isPreviewingDraft = false;
       localStorage.removeItem(STORAGE_KEY_SESSION);
+      closeCmsDrawerModal();
       applyBrandingAndSeo();
       renderAll();
-      showCmsLoginScreen();
+      showToast(t('تم الخروج إلى العرض العام للموقع.', 'Returned to public site view.'), 'info');
     }
 
     function persistDraft(logAr = '', logEn = '') {
@@ -1910,7 +2320,7 @@
     function previewDraftOnSite() {
       persistDraft('معاينة نسخة المسودة على الموقع', 'Previewed draft changes on site');
       isPreviewingDraft = true;
-      closeCmsPortal();
+      closeCmsDrawerModal();
       applyBrandingAndSeo();
       renderAll();
       showToast(t('تم تفعيل وضع معاينة المسودة.', 'Draft preview mode enabled.'), 'info');
@@ -1930,7 +2340,7 @@
       addAuditLog('حفظ ونشر التعديلات على الموقع المباشر', 'Saved and published updates to live site');
       applyBrandingAndSeo();
       renderAll();
-      if (!document.getElementById('cms-modal').classList.contains('hidden')) {
+      if (!document.getElementById('cms-drawer-modal').classList.contains('hidden')) {
         renderCmsActiveTab();
       }
       showToast(t('تم حفظ التعديلات ونشرها فوراً.', 'Changes saved and published immediately.'), 'success');
@@ -1998,9 +2408,6 @@
     function handleImageFileUpload(event, inputId, previewId) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      if (file.size > 1.5 * 1024 * 1024) {
-        showToast(t('يُفضل اختيار صورة بحجم أقل من 1.5 ميجابايت.', 'Please select an image smaller than 1.5MB.'), 'info');
-      }
       const reader = new FileReader();
       reader.onload = function (ev) {
         const dataUrl = ev.target.result;
@@ -2300,7 +2707,6 @@
                   </div>
                 </div>
 
-                <!-- Edit Values -->
                 <div class="space-y-3 pt-2">
                   <div class="text-sm font-extrabold text-[#3AC2C7]">${escapeHtml(t('تعديل القيم المؤسسية', 'Edit Core Values'))}</div>
                   ${(a.values || []).map((v, i) => `
@@ -2313,7 +2719,6 @@
                   `).join('')}
                 </div>
 
-                <!-- Edit Team -->
                 <div class="space-y-3 pt-2">
                   <div class="text-sm font-extrabold text-[#3AC2C7]">${escapeHtml(t('تعديل فريق العمل والإدارة', 'Edit Leadership & Team'))}</div>
                   ${(a.team || []).map((m, i) => `
@@ -2356,6 +2761,7 @@
                   <input type="text" id="srv-det-ar" placeholder="${escapeAttr(t('التفاصيل الكاملة (عربي)', 'Full Details (AR)'))}" class="px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs" />
                   <input type="text" id="srv-det-en" placeholder="${escapeAttr(t('التفاصيل الكاملة (إنجليزي)', 'Full Details (EN)'))}" class="px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs" />
                 </div>
+                ${renderImageUploaderField(t('صورة الخدمة', 'Service Image'), 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80', 'srv-new-img', 'srv-new-img-prev')}
                 <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-bold cursor-pointer">
                   ${escapeHtml(t('+ إضافة خدمة', '+ Add Service'))}
                 </button>
@@ -2381,6 +2787,7 @@
                       <input type="text" id="srv-ed-dar-${idx}" value="${escapeAttr(s.detailsAr)}" class="px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
                       <input type="text" id="srv-ed-den-${idx}" value="${escapeAttr(s.detailsEn)}" class="px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
                     </div>
+                    ${renderImageUploaderField(t('صورة الخدمة', 'Service Image'), s.image, 'srv-ed-img-' + idx, 'srv-ed-prev-' + idx)}
                   </div>
                 `).join('')}
               </div>
@@ -2410,6 +2817,7 @@
                   <input type="text" id="prd-spec-ar" placeholder="${escapeAttr(t('المواصفات الفنية (عربي)', 'Technical Specs (AR)'))}" class="px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs" />
                   <input type="text" id="prd-spec-en" placeholder="${escapeAttr(t('المواصفات الفنية (إنجليزي)', 'Technical Specs (EN)'))}" class="px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs" />
                 </div>
+                ${renderImageUploaderField(t('صورة المنتج', 'Product Image'), 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80', 'prd-new-img', 'prd-new-img-prev')}
                 <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-bold cursor-pointer">
                   ${escapeHtml(t('+ إضافة منتج', '+ Add Product'))}
                 </button>
@@ -2435,6 +2843,7 @@
                       <input type="text" id="prd-ed-sar-${idx}" value="${escapeAttr(p.specsAr)}" class="px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
                       <input type="text" id="prd-ed-sen-${idx}" value="${escapeAttr(p.specsEn)}" class="px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
                     </div>
+                    ${renderImageUploaderField(t('صورة المنتج', 'Product Image'), p.image, 'prd-ed-img-' + idx, 'prd-ed-prev-' + idx)}
                   </div>
                 `).join('')}
               </div>
@@ -2460,7 +2869,7 @@
                   <input type="text" id="prj-cat-ar" required placeholder="${escapeAttr(t('التصنيف (عربي)', 'Category (AR)'))}" class="px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs" />
                 </div>
                 <textarea id="prj-desc-ar" rows="2" placeholder="${escapeAttr(t('وصف المشروع وتفاصيل التجهيز', 'Project description & supply details'))}" class="w-full px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs"></textarea>
-                ${renderImageUploaderField(t('صورة المشروع', 'Project Image'), '', 'prj-img-input', 'prj-img-prev')}
+                ${renderImageUploaderField(t('صورة المشروع', 'Project Image'), '23.jpg', 'prj-img-input', 'prj-img-prev')}
                 <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-bold cursor-pointer">
                   ${escapeHtml(t('+ إضافة مشروع', '+ Add Project'))}
                 </button>
@@ -2487,6 +2896,7 @@
                             <input type="text" id="prj-ed-car-${idx}" value="${escapeAttr(prj.categoryAr)}" class="px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
                             <input type="text" id="prj-ed-dar-${idx}" value="${escapeAttr(prj.descAr)}" class="px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
                           </div>
+                          ${renderImageUploaderField(t('صورة المشروع', 'Project Image'), prj.image, 'prj-ed-img-' + idx, 'prj-ed-prev-' + idx)}
                         </div>
                       `).join('')
                 }
@@ -2592,7 +3002,7 @@
                 </div>
                 <textarea id="nws-sum-ar" rows="2" required placeholder="${escapeAttr(t('الملخص (عربي)', 'Summary (AR)'))}" class="w-full px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs"></textarea>
                 <textarea id="nws-body-ar" rows="3" required placeholder="${escapeAttr(t('نص المقال أو الخبر (عربي)', 'Article / News Body (AR)'))}" class="w-full px-3 py-2 rounded-xl bg-[#181D22] border border-white/10 text-white text-xs"></textarea>
-                ${renderImageUploaderField(t('صورة المقال / الخبر', 'Article Image'), '', 'nws-img-input', 'nws-img-prev')}
+                ${renderImageUploaderField(t('صورة المقال / الخبر', 'Article Image'), 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80', 'nws-img-input', 'nws-img-prev')}
                 <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-bold cursor-pointer">
                   ${escapeHtml(t('+ إضافة للمسودة', '+ Add to Draft'))}
                 </button>
@@ -2614,6 +3024,7 @@
                     </div>
                     <textarea id="nws-ed-sar-${idx}" rows="2" class="w-full px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs">${escapeHtml(n.summaryAr)}</textarea>
                     <textarea id="nws-ed-bar-${idx}" rows="3" class="w-full px-3 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs">${escapeHtml(n.bodyAr)}</textarea>
+                    ${renderImageUploaderField(t('صورة المقال / الخبر', 'Article Image'), n.image, 'nws-ed-img-' + idx, 'nws-ed-prev-' + idx)}
                   </div>
                 `).join('')}
               </div>
@@ -2799,8 +3210,8 @@
               <div class="bg-[#12161A] border border-white/10 rounded-2xl p-5 space-y-2">
                 <div class="text-sm font-extrabold text-white">${escapeHtml(t('دليل مبسط لاستخدام لوحة التحكم', 'Quick Admin Guide'))}</div>
                 <ul class="list-disc list-inside text-xs text-slate-300 space-y-1.5 leading-relaxed">
-                  <li>${escapeHtml(t('اختر التبويب المطلوب من القائمة الجانبية لتعديل النصوص أو الصور أو العناصر الداخلية.', 'Select any tab from the sidebar to edit text, images, or inner items.'))}</li>
-                  <li>${escapeHtml(t('استخدم زر "معاينة التعديلات" لاستعراض التغييرات قبل نشرها للزوار.', 'Use "Preview Draft" to inspect edits before publishing to visitors.'))}</li>
+                  <li>${escapeHtml(t('عند فتح لوحة التحكم يظهر الموقع مباشرة ويمكنك النقر على أي نص لتعديله أو على زر "تغيير الصورة" في أي صورة لتبديلها.', 'Opening the Control Panel shows the live site where you can click any text to edit or click "Change Image" on any photo to replace it.'))}</li>
+                  <li>${escapeHtml(t('يمكنك أيضاً فتح نافذة "إدارة الأقسام والبيانات (16)" لإضافة أو حذف الخدمات والمنتجات والمشاريع والأخبار.', 'You can also open "All Sections & Data (16)" to add or delete services, products, projects, and news.'))}</li>
                   <li>${escapeHtml(t('اضغط "حفظ ونشر فوراً" لاعتماد التعديلات بشكل مباشر في الموقع.', 'Click "Save & Publish" to push changes live immediately.'))}</li>
                 </ul>
               </div>
@@ -2835,6 +3246,7 @@
         if (enEl) item.labelEn = enEl.value.trim() || item.labelEn;
       });
       persistDraft('تحديث تسميات التبويبات والقوائم', 'Updated navigation tab labels');
+      renderNavigation();
       showToast(t('تم حفظ تسميات التبويبات في المسودة.', 'Tab labels saved to draft.'), 'success');
     }
 
@@ -2859,6 +3271,7 @@
       });
 
       persistDraft('تحديث محتوى الصفحة الرئيسية في المسودة', 'Updated home page content in draft');
+      renderRouteContent();
       showToast(t('تم حفظ محتوى الصفحة الرئيسية في المسودة.', 'Home page saved to draft.'), 'success');
     }
 
@@ -2871,6 +3284,8 @@
       draftData.branding.secondaryColor = document.getElementById('cms-b-scol').value;
       draftData.branding.customLogoDataUrl = document.getElementById('cms-b-logo').value.trim();
       persistDraft('تحديث الهوية البصرية والألوان في المسودة', 'Updated branding & colors in draft');
+      applyBrandingAndSeo();
+      renderRouteContent();
       showToast(t('تم حفظ الهوية البصرية في المسودة.', 'Branding saved to draft.'), 'success');
       renderCmsActiveTab();
     }
@@ -2878,6 +3293,7 @@
     function resetToOfficialLogo() {
       draftData.branding.customLogoDataUrl = '';
       persistDraft('استعادة الشعار الرسمي المدمج', 'Restored official embedded logo');
+      applyBrandingAndSeo();
       renderCmsActiveTab();
       showToast(t('تمت استعادة الشعار الرسمي.', 'Official logo restored.'), 'success');
     }
@@ -2914,32 +3330,27 @@
         m.bioEn = document.getElementById('tm-b-en-' + i).value.trim();
       });
 
-      persistDraft('تحديث صفحة من نحن والقيم وفريق العمل', 'Updated About Us, values & team');
-      showToast(t('تم حفظ بيانات من نحن في المسودة.', 'About Us saved to draft.'), 'success');
+      persistDraft('تحديث صفحة من نحن والقيم وفريق العمل', 'Updated About, Values & Team in draft');
+      showToast(t('تم حفظ تعديلات من نحن في المسودة.', 'About Us changes saved to draft.'), 'success');
     }
 
     function addCmsService(e) {
       e.preventDefault();
       const titleAr = document.getElementById('srv-new-ar').value.trim();
       const titleEn = document.getElementById('srv-new-en').value.trim();
-      const shortAr = document.getElementById('srv-short-ar').value.trim();
-      const shortEn = document.getElementById('srv-short-en').value.trim();
-      const detailsAr = document.getElementById('srv-det-ar').value.trim() || shortAr;
-      const detailsEn = document.getElementById('srv-det-en').value.trim() || shortEn;
-
       draftData.services.push({
         id: 'srv-' + Date.now(),
         titleAr,
         titleEn,
-        shortAr,
-        shortEn,
-        detailsAr,
-        detailsEn,
-        image: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1000&q=80'
+        shortAr: document.getElementById('srv-short-ar').value.trim(),
+        shortEn: document.getElementById('srv-short-en').value.trim(),
+        detailsAr: document.getElementById('srv-det-ar').value.trim() || document.getElementById('srv-short-ar').value.trim(),
+        detailsEn: document.getElementById('srv-det-en').value.trim() || document.getElementById('srv-short-en').value.trim(),
+        image: document.getElementById('srv-new-img').value.trim()
       });
       persistDraft(`إضافة خدمة: ${titleAr}`, `Added service: ${titleEn}`);
+      showToast(t('تمت إضافة الخدمة إلى المسودة.', 'Service added to draft.'), 'success');
       renderCmsActiveTab();
-      showToast(t('تمت إضافة الخدمة.', 'Service added.'), 'success');
     }
 
     function updateCmsService(idx) {
@@ -2951,36 +3362,30 @@
       s.shortEn = document.getElementById('srv-ed-sen-' + idx).value.trim();
       s.detailsAr = document.getElementById('srv-ed-dar-' + idx).value.trim();
       s.detailsEn = document.getElementById('srv-ed-den-' + idx).value.trim();
+      s.image = document.getElementById('srv-ed-img-' + idx).value.trim();
       persistDraft(`تعديل خدمة: ${s.titleAr}`, `Updated service: ${s.titleEn}`);
-      showToast(t('تم حفظ تعديل الخدمة.', 'Service updated.'), 'success');
+      showToast(t('تم حفظ تعديل الخدمة.', 'Service updated in draft.'), 'success');
     }
 
     function addCmsProduct(e) {
       e.preventDefault();
       const nameAr = document.getElementById('prd-name-ar').value.trim();
       const nameEn = document.getElementById('prd-name-en').value.trim();
-      const categoryAr = document.getElementById('prd-cat-ar').value.trim();
-      const categoryEn = document.getElementById('prd-cat-en').value.trim();
-      const strength = document.getElementById('prd-str').value.trim();
-      const slump = document.getElementById('prd-slump').value.trim();
-      const specsAr = document.getElementById('prd-spec-ar').value.trim() || `${strength} | ${slump}`;
-      const specsEn = document.getElementById('prd-spec-en').value.trim() || `${strength} | ${slump}`;
-
       draftData.products.push({
         id: 'prd-' + Date.now(),
         nameAr,
         nameEn,
-        categoryAr,
-        categoryEn,
-        strength,
-        slump,
-        specsAr,
-        specsEn,
-        image: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=900&q=80'
+        categoryAr: document.getElementById('prd-cat-ar').value.trim(),
+        categoryEn: document.getElementById('prd-cat-en').value.trim(),
+        strength: document.getElementById('prd-str').value.trim(),
+        slump: document.getElementById('prd-slump').value.trim(),
+        specsAr: document.getElementById('prd-spec-ar').value.trim(),
+        specsEn: document.getElementById('prd-spec-en').value.trim(),
+        image: document.getElementById('prd-new-img').value.trim()
       });
-      persistDraft(`إضافة منتج خرساني: ${nameAr}`, `Added concrete product: ${nameEn}`);
+      persistDraft(`إضافة منتج: ${nameAr}`, `Added product: ${nameEn}`);
+      showToast(t('تمت إضافة المنتج إلى المسودة.', 'Product added to draft.'), 'success');
       renderCmsActiveTab();
-      showToast(t('تمت إضافة المنتج.', 'Product added.'), 'success');
     }
 
     function updateCmsProduct(idx) {
@@ -2994,37 +3399,32 @@
       p.slump = document.getElementById('prd-ed-slp-' + idx).value.trim();
       p.specsAr = document.getElementById('prd-ed-sar-' + idx).value.trim();
       p.specsEn = document.getElementById('prd-ed-sen-' + idx).value.trim();
+      p.image = document.getElementById('prd-ed-img-' + idx).value.trim();
       persistDraft(`تعديل منتج: ${p.nameAr}`, `Updated product: ${p.nameEn}`);
-      showToast(t('تم حفظ تعديل المنتج.', 'Product updated.'), 'success');
+      showToast(t('تم حفظ تعديل المنتج.', 'Product updated in draft.'), 'success');
     }
 
     function addCmsProject(e) {
       e.preventDefault();
       const titleAr = document.getElementById('prj-t-ar').value.trim();
-      const titleEn = document.getElementById('prj-t-en').value.trim() || titleAr;
-      const locationAr = document.getElementById('prj-loc-ar').value.trim();
-      const serviceTypeAr = document.getElementById('prj-srv-ar').value.trim();
-      const categoryAr = document.getElementById('prj-cat-ar').value.trim();
-      const descAr = document.getElementById('prj-desc-ar').value.trim();
-      const image = document.getElementById('prj-img-input').value.trim() || '23.jpg';
-
+      const titleEn = document.getElementById('prj-t-en').value.trim();
       draftData.projects.unshift({
         id: 'prj-' + Date.now(),
         titleAr,
         titleEn,
-        locationAr,
-        locationEn: locationAr,
-        serviceTypeAr,
-        serviceTypeEn: serviceTypeAr,
-        categoryAr,
-        categoryEn: categoryAr,
-        descAr,
-        descEn: descAr,
-        image
+        locationAr: document.getElementById('prj-loc-ar').value.trim(),
+        locationEn: document.getElementById('prj-loc-ar').value.trim(),
+        serviceTypeAr: document.getElementById('prj-srv-ar').value.trim(),
+        serviceTypeEn: document.getElementById('prj-srv-ar').value.trim(),
+        categoryAr: document.getElementById('prj-cat-ar').value.trim(),
+        categoryEn: document.getElementById('prj-cat-ar').value.trim(),
+        descAr: document.getElementById('prj-desc-ar').value.trim(),
+        descEn: document.getElementById('prj-desc-ar').value.trim(),
+        image: document.getElementById('prj-img-input').value.trim() || '23.jpg'
       });
       persistDraft(`إضافة مشروع: ${titleAr}`, `Added project: ${titleEn}`);
+      showToast(t('تمت إضافة المشروع إلى المسودة.', 'Project added to draft.'), 'success');
       renderCmsActiveTab();
-      showToast(t('تمت إضافة المشروع.', 'Project added.'), 'success');
     }
 
     function updateCmsProject(idx) {
@@ -3040,8 +3440,9 @@
       prj.categoryEn = prj.categoryAr;
       prj.descAr = document.getElementById('prj-ed-dar-' + idx).value.trim();
       prj.descEn = prj.descAr;
+      prj.image = document.getElementById('prj-ed-img-' + idx).value.trim();
       persistDraft(`تعديل مشروع: ${prj.titleAr}`, `Updated project: ${prj.titleEn}`);
-      showToast(t('تم حفظ تعديل المشروع.', 'Project updated.'), 'success');
+      showToast(t('تم حفظ تعديل المشروع.', 'Project updated in draft.'), 'success');
     }
 
     function saveCmsEquipment() {
@@ -3054,8 +3455,8 @@
         eq.descEn = document.getElementById('eq-d-en-' + i).value.trim();
         eq.image = document.getElementById('eq-img-' + i).value.trim();
       });
-      persistDraft('تحديث بيانات المعامل والمعدات', 'Updated plants & equipment');
-      showToast(t('تم حفظ تعديلات المعدات في المسودة.', 'Equipment updates saved to draft.'), 'success');
+      persistDraft('تحديث بيانات وصور المعامل والمعدات', 'Updated plants & equipment in draft');
+      showToast(t('تم حفظ تعديلات المعدات في المسودة.', 'Equipment saved to draft.'), 'success');
     }
 
     function saveCmsQuality(e) {
@@ -3069,18 +3470,14 @@
       q.safetyDescEn = document.getElementById('q-saf-en').value.trim();
       q.complianceDescAr = document.getElementById('q-cmp-ar').value.trim();
       q.complianceDescEn = document.getElementById('q-cmp-en').value.trim();
-      persistDraft('تحديث قسم الجودة والسلامة', 'Updated Quality & Safety');
-      showToast(t('تم حفظ الجودة والسلامة في المسودة.', 'Quality & Safety saved to draft.'), 'success');
+      persistDraft('تحديث قسم الجودة والسلامة', 'Updated quality & safety in draft');
+      showToast(t('تم حفظ تعديلات الجودة والسلامة.', 'Quality & safety saved to draft.'), 'success');
     }
 
     function addCmsNews(e) {
       e.preventDefault();
       const titleAr = document.getElementById('nws-t-ar').value.trim();
-      const titleEn = document.getElementById('nws-t-en').value.trim() || titleAr;
-      const summaryAr = document.getElementById('nws-sum-ar').value.trim();
-      const bodyAr = document.getElementById('nws-body-ar').value.trim();
-      const image = document.getElementById('nws-img-input').value.trim() || 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=80';
-
+      const titleEn = document.getElementById('nws-t-en').value.trim();
       draftData.news.unshift({
         id: 'nws-' + Date.now(),
         typeAr: 'خبر / مقال',
@@ -3088,15 +3485,15 @@
         date: new Date().toISOString().slice(0, 10),
         titleAr,
         titleEn,
-        summaryAr,
-        summaryEn: summaryAr,
-        bodyAr,
-        bodyEn: bodyAr,
-        image
+        summaryAr: document.getElementById('nws-sum-ar').value.trim(),
+        summaryEn: document.getElementById('nws-sum-ar').value.trim(),
+        bodyAr: document.getElementById('nws-body-ar').value.trim(),
+        bodyEn: document.getElementById('nws-body-ar').value.trim(),
+        image: document.getElementById('nws-img-input').value.trim()
       });
-      persistDraft(`إضافة خبر أو مقال: ${titleAr}`, `Added news/article: ${titleEn}`);
+      persistDraft(`إضافة خبر/مقال: ${titleAr}`, `Added news/article: ${titleEn}`);
+      showToast(t('تمت إضافة الخبر/المقال إلى المسودة.', 'News item added to draft.'), 'success');
       renderCmsActiveTab();
-      showToast(t('تمت إضافة الخبر/المقال إلى المسودة.', 'News/article added to draft.'), 'success');
     }
 
     function updateCmsNews(idx) {
@@ -3108,8 +3505,9 @@
       n.summaryEn = n.summaryAr;
       n.bodyAr = document.getElementById('nws-ed-bar-' + idx).value.trim();
       n.bodyEn = n.bodyAr;
-      persistDraft(`تعديل خبر أو مقال: ${n.titleAr}`, `Updated news/article: ${n.titleEn}`);
-      showToast(t('تم حفظ تعديل الخبر/المقال.', 'News/article updated.'), 'success');
+      n.image = document.getElementById('nws-ed-img-' + idx).value.trim();
+      persistDraft(`تعديل خبر/مقال: ${n.titleAr}`, `Updated news/article: ${n.titleEn}`);
+      showToast(t('تم حفظ تعديل المقال.', 'News article updated in draft.'), 'success');
     }
 
     function saveCmsContact(e) {
@@ -3123,8 +3521,8 @@
       c.email = document.getElementById('c-em').value.trim();
       c.whatsappNumber = document.getElementById('c-wa').value.trim();
       c.googleMapsUrl = document.getElementById('c-gmap').value.trim();
-      persistDraft('تحديث بيانات الاتصال والخرائط', 'Updated contact & map details');
-      showToast(t('تم حفظ بيانات الاتصال في المسودة.', 'Contact details saved to draft.'), 'success');
+      persistDraft('تحديث بيانات الاتصال والمواقع', 'Updated contact info in draft');
+      showToast(t('تم حفظ بيانات الاتصال في المسودة.', 'Contact info saved to draft.'), 'success');
     }
 
     function saveCmsSeo(e) {
@@ -3135,7 +3533,8 @@
       s.descAr = document.getElementById('seo-d-ar').value.trim();
       s.descEn = document.getElementById('seo-d-en').value.trim();
       s.googleAnalyticsId = document.getElementById('seo-ga').value.trim();
-      persistDraft('تحديث إعدادات SEO', 'Updated SEO settings');
+      persistDraft('تحديث إعدادات SEO', 'Updated SEO settings in draft');
+      applyBrandingAndSeo();
       showToast(t('تم حفظ إعدادات SEO في المسودة.', 'SEO settings saved to draft.'), 'success');
     }
 
@@ -3145,8 +3544,8 @@
       const newPass = document.getElementById('usr-edit-pass').value;
       if (!newUser || !newPass) return;
 
-      if (!draftData.auth.users.length) {
-        draftData.auth.users.push({
+      if (!draftData.auth.users || draftData.auth.users.length === 0) {
+        draftData.auth.users = [{
           id: 'usr-admin',
           username: newUser,
           password: newPass,
@@ -3154,43 +3553,48 @@
           roleLabelAr: 'مدير عام',
           roleLabelEn: 'Super Admin',
           permissions: ['all']
-        });
+        }];
       } else {
         draftData.auth.users[0].username = newUser;
         draftData.auth.users[0].password = newPass;
       }
 
-      persistDraft('تحديث بيانات دخول المدير', 'Updated admin credentials');
       publishedData.auth = structuredCloneSafe(draftData.auth);
+      localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draftData));
       localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(publishedData));
       activeCmsUser = draftData.auth.users[0];
       localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify({ username: activeCmsUser.username }));
+      addAuditLog('تحديث اسم المستخدم والرمز الإداري', 'Updated admin username & password');
       syncCmsChromeLabels();
-      renderCmsActiveTab();
       showToast(t('تم تحديث بيانات الدخول بنجاح.', 'Credentials updated successfully.'), 'success');
+      renderCmsActiveTab();
     }
 
     function deleteCollectionItem(collectionKey, id) {
-      draftData[collectionKey] = draftData[collectionKey].filter(item => item.id !== id);
+      draftData[collectionKey] = (draftData[collectionKey] || []).filter(item => item.id !== id);
       persistDraft(`حذف عنصر من ${collectionKey}`, `Deleted item from ${collectionKey}`);
+      showToast(t('تم حذف العنصر من المسودة.', 'Item removed from draft.'), 'info');
       renderCmsActiveTab();
-      showToast(t('تم الحذف من المسودة.', 'Removed from draft.'), 'info');
     }
 
-    function moveItem(collectionKey, index, delta) {
+    function moveItem(collectionKey, idx, delta) {
       const arr = draftData[collectionKey];
-      const target = index + delta;
-      if (target < 0 || target >= arr.length) return;
-      const temp = arr[index];
-      arr[index] = arr[target];
-      arr[target] = temp;
-      persistDraft(`إعادة ترتيب ${collectionKey}`, `Reordered ${collectionKey}`);
+      const targetIdx = idx + delta;
+      if (!arr || targetIdx < 0 || targetIdx >= arr.length) return;
+      const temp = arr[idx];
+      arr[idx] = arr[targetIdx];
+      arr[targetIdx] = temp;
+      persistDraft(`إعادة ترتيب عناصر ${collectionKey}`, `Reordered ${collectionKey}`);
+      if (collectionKey === 'navigation') {
+        renderNavigation();
+      }
       renderCmsActiveTab();
     }
 
-    function toggleNavVisibility(index) {
-      draftData.navigation[index].visible = !draftData.navigation[index].visible;
-      persistDraft('تحديث ظهور عناصر القائمة', 'Updated menu item visibility');
+    function toggleNavVisibility(idx) {
+      draftData.navigation[idx].visible = !draftData.navigation[idx].visible;
+      persistDraft(`تغيير حالة ظهور تبويب ${draftData.navigation[idx].labelAr}`, `Toggled visibility of ${draftData.navigation[idx].labelEn}`);
+      renderNavigation();
     }
 
     function toggleMessageRead(id) {
@@ -3206,22 +3610,21 @@
       messagesList = messagesList.filter(m => m.id !== id);
       localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(messagesList));
       renderCmsActiveTab();
-      showToast(t('تم حذف الرسالة.', 'Message deleted.'), 'info');
     }
 
     function exportBackupJson() {
       const payload = {
         exportedAt: new Date().toISOString(),
-        publishedData,
-        draftData,
-        messagesList,
+        published: publishedData,
+        draft: draftData,
+        messages: messagesList,
         auditLogs
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `al-qalab-concrete-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `alqalab-cms-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
       addAuditLog('تصدير نسخة احتياطية JSON', 'Exported JSON backup');
@@ -3235,32 +3638,32 @@
       reader.onload = function (ev) {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed.publishedData) {
-            publishedData = mergeDeep(createDefaultData(), parsed.publishedData);
+          if (parsed.published) {
+            publishedData = mergeDeep(createDefaultData(), parsed.published);
             localStorage.setItem(STORAGE_KEY_PUBLISHED, JSON.stringify(publishedData));
           }
-          if (parsed.draftData) {
-            draftData = mergeDeep(createDefaultData(), parsed.draftData);
+          if (parsed.draft) {
+            draftData = mergeDeep(createDefaultData(), parsed.draft);
             localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draftData));
           }
-          if (Array.isArray(parsed.messagesList)) {
-            messagesList = parsed.messagesList;
+          if (Array.isArray(parsed.messages)) {
+            messagesList = parsed.messages;
             localStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(messagesList));
           }
           addAuditLog('استيراد نسخة احتياطية JSON', 'Imported JSON backup');
           applyBrandingAndSeo();
           renderAll();
           renderCmsActiveTab();
-          showToast(t('تم استيراد النسخة الاحتياطية بنجاح.', 'Backup restored successfully.'), 'success');
+          showToast(t('تم استيراد النسخة الاحتياطية بنجاح.', 'Backup imported successfully.'), 'success');
         } catch (err) {
-          showToast(t('ملف النسخة الاحتياطية غير صالح.', 'Invalid backup file.'), 'error');
+          showToast(t('تعذر قراءة ملف النسخة الاحتياطية.', 'Invalid backup JSON file.'), 'error');
         }
       };
       reader.readAsText(file);
     }
 
     function escapeHtml(str) {
-      return String(str ?? '')
+      return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -3279,7 +3682,7 @@
       renderFooter();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', () => {
       loadInitialState();
       applyDirectionAndFont();
       renderAll();
