@@ -109,7 +109,7 @@
     </div>
   </header>
 
-  <!-- Live Control Panel Bar (Appears Right Below Top Tabs When Logged In) -->
+  <!-- Live Control Panel Bar -->
   <div id="live-admin-bar" class="hidden sticky top-16 lg:top-20 z-40 bg-[#122024]/95 backdrop-blur-md border-b border-[#37B5BA]/30 px-4 py-2.5 shadow-lg">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
       <div class="flex flex-wrap items-center gap-2">
@@ -117,16 +117,14 @@
           وضع التعديل المباشر نشط
         </span>
         <span id="active-user-badge" class="px-2 py-1 rounded-lg bg-white/10 text-[#37B5BA] font-bold"></span>
-        <span class="text-slate-200 font-semibold hidden sm:inline">
-          انقر على أي نص أو صورة في الصفحة لتعديلها مباشرة، أو افتح لوحة الأقسام الكاملة.
-        </span>
+        <span id="gh-status-badge" class="px-2 py-1 rounded-lg bg-white/5 text-slate-300 font-bold">GitHub: غير متصل</span>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <button onclick="openFullSectionsDrawer()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer">
-          إدارة الأقسام والمشاريع والمنتجات
+          إدارة الأقسام والمستخدمين و GitHub
         </button>
-        <button onclick="publishChangesNow()" class="px-3.5 py-1.5 rounded-lg bg-[#179499] hover:bg-[#1FB0B6] text-white font-extrabold cursor-pointer">
+        <button onclick="publishChangesNow(true)" class="px-3.5 py-1.5 rounded-lg bg-[#179499] hover:bg-[#1FB0B6] text-white font-extrabold cursor-pointer">
           حفظ ونشر التعديلات
         </button>
         <button onclick="logoutCms()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 font-bold cursor-pointer">
@@ -136,7 +134,7 @@
     </div>
   </div>
 
-  <!-- Main Public Website Content (Remains Open When Logged In!) -->
+  <!-- Main Public Website Content -->
   <main id="app-content" class="min-h-[75vh]"></main>
 
   <!-- Footer -->
@@ -178,7 +176,7 @@
     </div>
   </div>
 
-  <!-- Inline Element Editor Modal (Edit Any Text or Replace Any Image) -->
+  <!-- Inline Element Editor Modal -->
   <div id="element-editor-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
@@ -199,14 +197,15 @@
 
       <div id="elem-image-fields" class="hidden space-y-3">
         <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">رابط الصورة أو اسم الملف</label>
-          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://... أو اسم ملف الصورة" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
+          <label class="block text-xs font-bold text-slate-300 mb-1">رابط الصورة أو مسارها في المستودع</label>
+          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://... أو images/photo.jpg" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
           <label class="px-4 py-2 rounded-xl bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#127A7E]/50 text-[#37B5BA] text-xs font-bold cursor-pointer">
-            رفع صورة جديدة من الجهاز
+            اختيار صورة ورفعها إلى GitHub
             <input type="file" accept="image/*" class="hidden" onchange="handleElementFilePick(event)" />
           </label>
+          <span id="elem-upload-status" class="text-[11px] text-slate-300"></span>
         </div>
         <div class="h-44 rounded-xl overflow-hidden bg-[#111519] border border-white/10 flex items-center justify-center">
           <img id="elem-img-preview" src="" alt="Preview" class="w-full h-full object-cover" />
@@ -215,26 +214,27 @@
 
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeElementEditor()" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300 cursor-pointer">إلغاء</button>
-        <button type="button" onclick="saveElementEditor()" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-extrabold text-white cursor-pointer">حفظ التعديل</button>
+        <button type="button" id="elem-save-btn" onclick="saveElementEditor()" class="px-5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-xs font-extrabold text-white cursor-pointer">حفظ التعديل</button>
       </div>
     </div>
   </div>
 
-  <!-- Full Sections Drawer Modal (Add/Delete Services, Products, Projects, Tabs, Users, Credentials) -->
+  <!-- Full Sections Drawer Modal -->
   <div id="sections-drawer-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-3xl bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 my-8 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين</h3>
+        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين و GitHub</h3>
         <button onclick="closeFullSectionsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
       <div class="flex flex-wrap gap-2">
-        <button onclick="switchDrawerTab('projects')" id="dtab-projects" class="px-3.5 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">إضافة / حذف مشاريع</button>
-        <button onclick="switchDrawerTab('services')" id="dtab-services" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">إضافة / حذف خدمات</button>
-        <button onclick="switchDrawerTab('products')" id="dtab-products" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">إضافة / حذف منتجات</button>
-        <button onclick="switchDrawerTab('tabs')" id="dtab-tabs" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">تسمية وإظهار التبويبات</button>
+        <button onclick="switchDrawerTab('projects')" id="dtab-projects" class="px-3.5 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">المشاريع</button>
+        <button onclick="switchDrawerTab('services')" id="dtab-services" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">الخدمات</button>
+        <button onclick="switchDrawerTab('products')" id="dtab-products" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المنتجات</button>
+        <button onclick="switchDrawerTab('tabs')" id="dtab-tabs" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">التبويبات</button>
         <button onclick="switchDrawerTab('users')" id="dtab-users" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المسؤولون والمستخدمون</button>
-        <button onclick="switchDrawerTab('auth')" id="dtab-auth" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">تغيير رمز الدخول</button>
+        <button onclick="switchDrawerTab('github')" id="dtab-github" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">ربط GitHub API</button>
+        <button onclick="switchDrawerTab('auth')" id="dtab-auth" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">رمز الدخول</button>
       </div>
 
       <div id="drawer-content-area" class="space-y-4"></div>
@@ -279,11 +279,12 @@
       `;
     }
 
-    const KEY_DATA = 'alqalab_site_data_v5';
-    const KEY_AUTH = 'alqalab_site_auth_v5';
-    const KEY_USERS = 'alqalab_site_users_v5';
-    const KEY_SESSION = 'alqalab_site_logged_in_v5';
-    const KEY_CURRENT_USER = 'alqalab_site_current_user_v5';
+    const KEY_DATA = 'alqalab_site_data_v6';
+    const KEY_AUTH = 'alqalab_site_auth_v6';
+    const KEY_USERS = 'alqalab_site_users_v6';
+    const KEY_SESSION = 'alqalab_site_logged_in_v6';
+    const KEY_CURRENT_USER = 'alqalab_site_current_user_v6';
+    const KEY_GH_CONFIG = 'alqalab_github_config_v6';
 
     const DEFAULT_DATA = {
       brandNameAr: 'معامل القالب للكونكريت',
@@ -346,12 +347,38 @@
     let usersList = [
       { id: 'u-main', name: 'المدير العام', username: 'admin', password: 'admin1993', role: 'مسؤول' }
     ];
+    let ghConfig = {
+      enabled: false,
+      owner: '',
+      repo: '',
+      branch: 'main',
+      folder: 'uploads',
+      dataFile: 'cms-data.json',
+      token: ''
+    };
     let isLoggedIn = false;
     let currentUser = null;
     let currentLang = 'ar';
     let currentTab = 'home';
     let pendingEdit = null;
+    let pendingUploadFile = null;
     let activeDrawerTab = 'projects';
+
+    function isGitHubConfigured() {
+      return Boolean(ghConfig.enabled && ghConfig.owner && ghConfig.repo && ghConfig.token);
+    }
+
+    function updateGitHubBadge() {
+      const el = document.getElementById('gh-status-badge');
+      if (!el) return;
+      if (isGitHubConfigured()) {
+        el.textContent = `GitHub متصل: ${ghConfig.owner}/${ghConfig.repo}`;
+        el.className = 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold';
+      } else {
+        el.textContent = 'GitHub: محلي فقط';
+        el.className = 'px-2 py-1 rounded-lg bg-white/5 text-slate-300 font-bold';
+      }
+    }
 
     function syncMainAdminToUsers() {
       const idx = usersList.findIndex(u => u.id === 'u-main' || u.username === 'admin');
@@ -370,7 +397,34 @@
       localStorage.setItem(KEY_USERS, JSON.stringify(usersList));
     }
 
+    async function loadRemoteCmsDataIfAvailable() {
+      if (!ghConfig.owner || !ghConfig.repo) return;
+      const branch = ghConfig.branch || 'main';
+      const dataFile = ghConfig.dataFile || 'cms-data.json';
+      const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/${encodeURIComponent(branch)}/${dataFile.replace(/^\/+/, '')}?t=${Date.now()}`;
+      try {
+        const res = await fetch(rawUrl);
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && typeof remote === 'object') {
+          siteData = Object.assign({}, DEFAULT_DATA, remote);
+          siteData.home = Object.assign({}, DEFAULT_DATA.home, remote.home || {});
+          siteData.about = Object.assign({}, DEFAULT_DATA.about, remote.about || {});
+          siteData.quality = Object.assign({}, DEFAULT_DATA.quality, remote.quality || {});
+          siteData.contact = Object.assign({}, DEFAULT_DATA.contact, remote.contact || {});
+          if (!Array.isArray(siteData.tabs) || !siteData.tabs.length) siteData.tabs = DEFAULT_DATA.tabs;
+          localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
+          renderAll();
+        }
+      } catch (_) {}
+    }
+
     function initApp() {
+      try {
+        const savedGh = JSON.parse(localStorage.getItem(KEY_GH_CONFIG) || 'null');
+        if (savedGh) ghConfig = Object.assign({}, ghConfig, savedGh);
+      } catch (_) {}
+
       try {
         const savedAuth = JSON.parse(localStorage.getItem(KEY_AUTH) || 'null');
         if (savedAuth && savedAuth.username && savedAuth.password) {
@@ -407,7 +461,9 @@
       if (isLoggedIn && !currentUser) {
         currentUser = usersList[0] || { name: authCreds.username, username: authCreds.username, role: 'مسؤول' };
       }
+
       renderAll();
+      loadRemoteCmsDataIfAvailable();
     }
 
     function t(ar, en) {
@@ -428,7 +484,7 @@
       }`;
       div.textContent = msg;
       c.appendChild(div);
-      setTimeout(() => div.remove(), 2800);
+      setTimeout(() => div.remove(), 3200);
     }
 
     function toggleLanguage() {
@@ -474,6 +530,8 @@
       document.body.classList.toggle('edit-mode-active', isLoggedIn);
       document.getElementById('live-admin-bar').classList.toggle('hidden', !isLoggedIn);
       document.getElementById('nav-cms-btn').textContent = isLoggedIn ? 'وضع التعديل' : 'لوحة التحكم';
+      updateGitHubBadge();
+
       const badge = document.getElementById('active-user-badge');
       if (badge && isLoggedIn && currentUser) {
         badge.textContent = `${currentUser.name || currentUser.username} (${currentUser.role || 'مستخدم'})`;
@@ -723,6 +781,7 @@
     function editTextField(pathAr, pathEn, label) {
       if (!isLoggedIn) return;
       pendingEdit = { type: 'text', pathAr, pathEn };
+      pendingUploadFile = null;
       document.getElementById('elem-modal-title').textContent = `تعديل: ${label}`;
       document.getElementById('elem-text-fields').classList.remove('hidden');
       document.getElementById('elem-image-fields').classList.add('hidden');
@@ -734,6 +793,8 @@
     function editImageField(pathImg, label) {
       if (!isLoggedIn) return;
       pendingEdit = { type: 'image', pathImg };
+      pendingUploadFile = null;
+      document.getElementById('elem-upload-status').textContent = '';
       const curVal = getByPath(siteData, pathImg) || '';
       document.getElementById('elem-modal-title').textContent = `تغيير الصورة: ${label}`;
       document.getElementById('elem-text-fields').classList.add('hidden');
@@ -758,45 +819,148 @@
     function handleElementFilePick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      pendingUploadFile = file;
       const reader = new FileReader();
       reader.onload = ev => {
-        document.getElementById('elem-img-url').value = ev.target.result;
         updateElementImgPreview(ev.target.result);
+        if (isGitHubConfigured()) {
+          const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
+          const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          document.getElementById('elem-img-url').value = `${cleanFolder}/${safeName}`;
+          document.getElementById('elem-upload-status').textContent = 'سيتم رفع الصورة إلى GitHub عند الضغط على حفظ';
+        } else {
+          document.getElementById('elem-img-url').value = ev.target.result;
+          document.getElementById('elem-upload-status').textContent = 'سيتم حفظها محلياً (فعّل GitHub API لرفعها للمستودع)';
+        }
       };
       reader.readAsDataURL(file);
     }
 
-    function closeElementEditor() {
-      pendingEdit = null;
-      document.getElementById('element-editor-modal').classList.add('hidden');
+    function fileToBase64Content(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const base64 = result.split(',')[1] || '';
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    function saveElementEditor() {
-      if (!pendingEdit) return;
-      if (pendingEdit.type === 'text') {
-        setByPath(siteData, pendingEdit.pathAr, document.getElementById('elem-val-ar').value);
-        setByPath(siteData, pendingEdit.pathEn, document.getElementById('elem-val-en').value);
-      } else if (pendingEdit.type === 'image') {
-        const rawUrl = document.getElementById('elem-img-url').value.trim();
-        if (!rawUrl) {
-          showToast('يرجى إدخال رابط الصورة أو اختيار ملف.', 'error');
-          return;
-        }
-        setByPath(siteData, pendingEdit.pathImg, rawUrl);
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function upsertFileToGitHub(repoPath, base64Content, commitMessage) {
+      const owner = encodeURIComponent(ghConfig.owner.trim());
+      const repo = encodeURIComponent(ghConfig.repo.trim());
+      const cleanPath = repoPath.replace(/^\/+/, '');
+      const branch = ghConfig.branch.trim() || 'main';
+      const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
+      const headers = {
+        'Authorization': `Bearer ${ghConfig.token.trim()}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      let sha = undefined;
+      const checkRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (checkRes.ok) {
+        const existing = await checkRes.json();
+        if (existing && existing.sha) sha = existing.sha;
       }
-      publishChangesNow();
-      closeElementEditor();
+
+      const body = {
+        message: commitMessage,
+        content: base64Content,
+        branch
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiBase, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(body)
+      });
+
+      if (!putRes.ok) {
+        const errJson = await putRes.json().catch(() => ({}));
+        throw new Error(errJson.message || `GitHub API Error (${putRes.status})`);
+      }
+
+      const data = await putRes.json();
+      const rawUrl = (data && data.content && data.content.download_url)
+        ? data.content.download_url
+        : `https://raw.githubusercontent.com/${ghConfig.owner.trim()}/${ghConfig.repo.trim()}/${encodeURIComponent(branch)}/${cleanPath}`;
+      return { rawUrl, path: cleanPath };
     }
 
-    function publishChangesNow() {
+    async function saveElementEditor() {
+      if (!pendingEdit) return;
+      const saveBtn = document.getElementById('elem-save-btn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'جاري الحفظ...';
+
+      try {
+        if (pendingEdit.type === 'text') {
+          setByPath(siteData, pendingEdit.pathAr, document.getElementById('elem-val-ar').value);
+          setByPath(siteData, pendingEdit.pathEn, document.getElementById('elem-val-en').value);
+          await publishChangesNow(true);
+        } else if (pendingEdit.type === 'image') {
+          let finalImageValue = document.getElementById('elem-img-url').value.trim();
+          if (!finalImageValue) {
+            showToast('يرجى إدخال رابط الصورة أو اختيار ملف.', 'error');
+            return;
+          }
+
+          if (pendingUploadFile && isGitHubConfigured()) {
+            const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
+            const fileName = finalImageValue.includes('/') ? finalImageValue.split('/').pop() : `${Date.now()}-${pendingUploadFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            const repoPath = `${cleanFolder}/${fileName}`;
+            const base64 = await fileToBase64Content(pendingUploadFile);
+            const uploaded = await upsertFileToGitHub(repoPath, base64, `Upload image: ${repoPath}`);
+            finalImageValue = `${uploaded.rawUrl}?v=${Date.now()}`;
+            showToast('تم رفع الصورة إلى GitHub بنجاح.', 'success');
+          }
+
+          setByPath(siteData, pendingEdit.pathImg, finalImageValue);
+          await publishChangesNow(true);
+        }
+        closeElementEditor();
+      } catch (err) {
+        showToast(`خطأ أثناء الحفظ: ${err.message}`, 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'حفظ التعديل';
+      }
+    }
+
+    async function publishChangesNow(syncRemote = false) {
       try {
         localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
       } catch (err) {
-        showToast('تعذر الحفظ؛ قد يكون حجم الصورة المرفوعة كبيراً جداً على التخزين المحلي.', 'error');
+        showToast('تعذر الحفظ محلياً؛ قد يكون حجم الصورة المرفوعة كبيراً جداً.', 'error');
         return;
       }
       renderAll();
-      showToast('تم حفظ ونشر التعديلات.', 'success');
+
+      if (syncRemote && isGitHubConfigured()) {
+        try {
+          const dataFile = (ghConfig.dataFile || 'cms-data.json').replace(/^\/+/, '');
+          const b64 = utf8ToBase64(JSON.stringify(siteData, null, 2));
+          await upsertFileToGitHub(dataFile, b64, `Update CMS data (${dataFile})`);
+          showToast('تم الحفظ محلياً ونشر التحديثات في GitHub.', 'success');
+        } catch (err) {
+          showToast(`تم الحفظ محلياً، لكن فشل النشر في GitHub: ${err.message}`, 'error');
+        }
+      } else {
+        showToast('تم حفظ التعديلات محلياً.', 'success');
+      }
     }
 
     function openFullSectionsDrawer(tab = activeDrawerTab) {
@@ -811,7 +975,7 @@
 
     function switchDrawerTab(tab) {
       activeDrawerTab = tab;
-      ['projects', 'services', 'products', 'tabs', 'users', 'auth'].forEach(k => {
+      ['projects', 'services', 'products', 'tabs', 'users', 'github', 'auth'].forEach(k => {
         const btn = document.getElementById('dtab-' + k);
         if (btn) btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${k === tab ? 'bg-[#127A7E] text-white' : 'bg-white/5 text-slate-300'}`;
       });
@@ -826,7 +990,7 @@
               <input type="text" id="new-prj-ar" required placeholder="اسم المشروع (عربي)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
               <input type="text" id="new-prj-loc" placeholder="الموقع" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             </div>
-            <input type="text" id="new-prj-img" placeholder="رابط الصورة أو اسم الملف (مثال: 23.jpg)" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
+            <input type="text" id="new-prj-img" placeholder="رابط الصورة أو مسارها (مثال: uploads/project1.jpg)" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             <input type="text" id="new-prj-desc" placeholder="وصف المشروع" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white text-xs" />
             <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">+ إضافة</button>
           </form>
@@ -883,7 +1047,7 @@
             ${siteData.tabs.map((tb, i) => `
               <div class="flex items-center justify-between gap-2 bg-[#12161A] border border-white/10 rounded-xl p-3 text-xs">
                 <div class="flex items-center gap-2 flex-1">
-                  <input type="checkbox" ${tb.visible ? 'checked' : ''} onchange="siteData.tabs[${i}].visible = this.checked; publishChangesNow();" class="w-4 h-4 accent-[#127A7E]" />
+                  <input type="checkbox" ${tb.visible ? 'checked' : ''} onchange="siteData.tabs[${i}].visible = this.checked; publishChangesNow(true);" class="w-4 h-4 accent-[#127A7E]" />
                   <input type="text" id="tab-edit-ar-${i}" value="${escapeHtml(tb.labelAr)}" class="px-2.5 py-1.5 rounded-lg bg-[#181D22] border border-white/10 text-white font-bold flex-1" />
                 </div>
                 <button onclick="saveSingleTabLabel(${i})" class="px-3 py-1.5 rounded-lg bg-[#127A7E] text-white font-bold cursor-pointer">حفظ</button>
@@ -925,6 +1089,50 @@
             `).join('')}
           </div>
         `;
+      } else if (tab === 'github') {
+        area.innerHTML = `
+          <form onsubmit="saveGitHubConfig(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-[#37B5BA]">إعدادات GitHub API لرفع الصور والمزامنة</span>
+              <label class="inline-flex items-center gap-2 font-bold text-white cursor-pointer">
+                <input type="checkbox" id="gh-enabled" ${ghConfig.enabled ? 'checked' : ''} class="w-4 h-4 accent-[#127A7E]" />
+                تفعيل الرفع التلقائي إلى GitHub
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Owner (اسم الحساب)</label>
+                <input type="text" id="gh-owner" value="${escapeHtml(ghConfig.owner)}" required placeholder="username" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Repo (اسم المستودع)</label>
+                <input type="text" id="gh-repo" value="${escapeHtml(ghConfig.repo)}" required placeholder="my-repo" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">Branch (الفرع)</label>
+                <input type="text" id="gh-branch" value="${escapeHtml(ghConfig.branch || 'main')}" required placeholder="main" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">مجلد حفظ الصور في المستودع</label>
+                <input type="text" id="gh-folder" value="${escapeHtml(ghConfig.folder || 'uploads')}" placeholder="uploads" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-300 font-bold mb-1">ملف البيانات المشترك (JSON)</label>
+                <input type="text" id="gh-datafile" value="${escapeHtml(ghConfig.dataFile || 'cms-data.json')}" placeholder="cms-data.json" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-bold mb-1">GitHub Personal Access Token (صلاحية Contents: Read & Write)</label>
+              <input type="password" id="gh-token" value="${escapeHtml(ghConfig.token)}" required placeholder="github_pat_..." class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer">حفظ إعدادات GitHub</button>
+              <button type="button" onclick="testGitHubConnection()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold cursor-pointer">اختبار الاتصال</button>
+            </div>
+          </form>
+        `;
       } else if (tab === 'auth') {
         area.innerHTML = `
           <form onsubmit="saveNewAuth(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
@@ -934,6 +1142,44 @@
             <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">حفظ بيانات الدخول</button>
           </form>
         `;
+      }
+    }
+
+    function saveGitHubConfig(e) {
+      e.preventDefault();
+      ghConfig = {
+        enabled: document.getElementById('gh-enabled').checked,
+        owner: document.getElementById('gh-owner').value.trim(),
+        repo: document.getElementById('gh-repo').value.trim(),
+        branch: document.getElementById('gh-branch').value.trim() || 'main',
+        folder: document.getElementById('gh-folder').value.trim() || 'uploads',
+        dataFile: document.getElementById('gh-datafile').value.trim() || 'cms-data.json',
+        token: document.getElementById('gh-token').value.trim()
+      };
+      localStorage.setItem(KEY_GH_CONFIG, JSON.stringify(ghConfig));
+      updateGitHubBadge();
+      showToast('تم حفظ إعدادات GitHub API.', 'success');
+    }
+
+    async function testGitHubConnection() {
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+      if (!owner || !repo || !token) {
+        showToast('أدخل Owner و Repo و Token أولاً.', 'error');
+        return;
+      }
+      try {
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        showToast('الاتصال بالمستودع ناجح وجاهز لرفع الصور.', 'success');
+      } catch (err) {
+        showToast(`فشل الاتصال بالمستودع: ${err.message}`, 'error');
       }
     }
 
@@ -981,7 +1227,7 @@
         descEn: document.getElementById('new-prj-desc').value.trim(),
         image: document.getElementById('new-prj-img').value.trim() || '23.jpg'
       });
-      publishChangesNow();
+      publishChangesNow(true);
       switchDrawerTab('projects');
     }
 
@@ -995,7 +1241,7 @@
         descEn: document.getElementById('new-srv-desc').value.trim(),
         image: '23.jpg'
       });
-      publishChangesNow();
+      publishChangesNow(true);
       switchDrawerTab('services');
     }
 
@@ -1011,20 +1257,20 @@
         descEn: document.getElementById('new-prd-desc').value.trim(),
         image: '23.jpg'
       });
-      publishChangesNow();
+      publishChangesNow(true);
       switchDrawerTab('products');
     }
 
     function deleteArrItem(key, idx) {
       siteData[key].splice(idx, 1);
-      publishChangesNow();
+      publishChangesNow(true);
       switchDrawerTab(key);
     }
 
     function saveSingleTabLabel(idx) {
       const val = document.getElementById('tab-edit-ar-' + idx).value.trim();
       if (val) siteData.tabs[idx].labelAr = val;
-      publishChangesNow();
+      publishChangesNow(true);
     }
 
     function saveNewAuth(e) {
