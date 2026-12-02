@@ -76,7 +76,6 @@
   <header id="main-header" class="sticky top-0 z-50 glass-panel">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 lg:h-20 gap-2">
-        <!-- Brand Logo & Name -->
         <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-start group cursor-pointer shrink-0">
           <div id="header-logo-box" class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white p-1 flex items-center justify-center shadow-md"></div>
           <div class="hidden sm:block">
@@ -85,10 +84,8 @@
           </div>
         </button>
 
-        <!-- Always-Accessible Top Tabs -->
         <nav id="top-tabs-bar" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1 max-w-full"></nav>
 
-        <!-- Actions -->
         <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="openQuoteModal()" class="hidden md:inline-flex items-center px-3.5 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold text-xs transition cursor-pointer">
             <span id="nav-quote-btn">طلب عرض سعر</span>
@@ -156,7 +153,7 @@
           <div id="login-modal-logo" class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center"></div>
           <h2 id="login-modal-title" class="text-base font-extrabold text-white">دخول لوحة التحكم</h2>
         </div>
-        <button onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
+        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
       <form onsubmit="handleCmsLogin(event)" class="space-y-4">
@@ -181,7 +178,7 @@
     <div class="w-full max-w-lg bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 id="elem-modal-title" class="text-base font-extrabold text-white">تعديل العنصر</h3>
-        <button onclick="closeElementEditor()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
+        <button type="button" onclick="closeElementEditor()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
       <div id="elem-text-fields" class="space-y-3">
@@ -198,7 +195,7 @@
       <div id="elem-image-fields" class="hidden space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1">رابط الصورة أو مسارها في المستودع</label>
-          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://... أو images/photo.jpg" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
+          <input type="text" id="elem-img-url" oninput="updateElementImgPreview(this.value)" onchange="updateElementImgPreview(this.value)" placeholder="https://... أو uploads/photo.jpg" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-xs" />
         </div>
         <div class="flex flex-wrap items-center gap-3">
           <label class="px-4 py-2 rounded-xl bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#127A7E]/50 text-[#37B5BA] text-xs font-bold cursor-pointer">
@@ -224,7 +221,7 @@
     <div class="w-full max-w-3xl bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 my-8 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
         <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين و GitHub</h3>
-        <button onclick="closeFullSectionsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
+        <button type="button" onclick="closeFullSectionsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
       <div class="flex flex-wrap gap-2">
@@ -246,7 +243,7 @@
     <div class="w-full max-w-md bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">طلب عرض سعر</h3>
-        <button onclick="closeQuoteModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
+        <button type="button" onclick="closeQuoteModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
       <form onsubmit="submitQuote(event)" class="space-y-3">
         <input type="text" id="q-name" required placeholder="الاسم الكامل / الشركة" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111519] border border-white/15 text-white text-sm" />
@@ -279,12 +276,12 @@
       `;
     }
 
-    const KEY_DATA = 'alqalab_site_data_v6';
-    const KEY_AUTH = 'alqalab_site_auth_v6';
-    const KEY_USERS = 'alqalab_site_users_v6';
-    const KEY_SESSION = 'alqalab_site_logged_in_v6';
-    const KEY_CURRENT_USER = 'alqalab_site_current_user_v6';
-    const KEY_GH_CONFIG = 'alqalab_github_config_v6';
+    const KEY_DATA = 'alqalab_site_data_v7';
+    const KEY_AUTH = 'alqalab_site_auth_v7';
+    const KEY_USERS = 'alqalab_site_users_v7';
+    const KEY_SESSION = 'alqalab_site_logged_in_v7';
+    const KEY_CURRENT_USER = 'alqalab_site_current_user_v7';
+    const KEY_GH_CONFIG = 'alqalab_github_config_v7';
 
     const DEFAULT_DATA = {
       brandNameAr: 'معامل القالب للكونكريت',
@@ -362,7 +359,17 @@
     let currentTab = 'home';
     let pendingEdit = null;
     let pendingUploadFile = null;
+    let pendingPreviewDataUrl = '';
     let activeDrawerTab = 'projects';
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeElementEditor();
+        closeFullSectionsDrawer();
+        closeLoginModal();
+        closeQuoteModal();
+      }
+    });
 
     function isGitHubConfigured() {
       return Boolean(ghConfig.enabled && ghConfig.owner && ghConfig.repo && ghConfig.token);
@@ -484,7 +491,7 @@
       }`;
       div.textContent = msg;
       c.appendChild(div);
-      setTimeout(() => div.remove(), 3200);
+      setTimeout(() => div.remove(), 3500);
     }
 
     function toggleLanguage() {
@@ -782,6 +789,7 @@
       if (!isLoggedIn) return;
       pendingEdit = { type: 'text', pathAr, pathEn };
       pendingUploadFile = null;
+      pendingPreviewDataUrl = '';
       document.getElementById('elem-modal-title').textContent = `تعديل: ${label}`;
       document.getElementById('elem-text-fields').classList.remove('hidden');
       document.getElementById('elem-image-fields').classList.add('hidden');
@@ -794,16 +802,16 @@
       if (!isLoggedIn) return;
       pendingEdit = { type: 'image', pathImg };
       pendingUploadFile = null;
+      pendingPreviewDataUrl = '';
       document.getElementById('elem-upload-status').textContent = '';
       const curVal = getByPath(siteData, pathImg) || '';
       document.getElementById('elem-modal-title').textContent = `تغيير الصورة: ${label}`;
       document.getElementById('elem-text-fields').classList.add('hidden');
       document.getElementById('elem-image-fields').classList.remove('hidden');
       const inputEl = document.getElementById('elem-img-url');
-      inputEl.value = curVal;
+      inputEl.value = curVal.startsWith('data:') ? '' : curVal;
       updateElementImgPreview(curVal);
       document.getElementById('element-editor-modal').classList.remove('hidden');
-      setTimeout(() => inputEl.focus(), 50);
     }
 
     function updateElementImgPreview(val) {
@@ -819,18 +827,22 @@
     function handleElementFilePick(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('حجم الصورة كبير (أكبر من 4MB)؛ اختر صورة أصغر لتفادي تعليق المتصفح.', 'error');
+        return;
+      }
       pendingUploadFile = file;
       const reader = new FileReader();
       reader.onload = ev => {
-        updateElementImgPreview(ev.target.result);
+        pendingPreviewDataUrl = ev.target.result || '';
+        updateElementImgPreview(pendingPreviewDataUrl);
         if (isGitHubConfigured()) {
           const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
           const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
           document.getElementById('elem-img-url').value = `${cleanFolder}/${safeName}`;
           document.getElementById('elem-upload-status').textContent = 'سيتم رفع الصورة إلى GitHub عند الضغط على حفظ';
         } else {
-          document.getElementById('elem-img-url').value = ev.target.result;
-          document.getElementById('elem-upload-status').textContent = 'سيتم حفظها محلياً (فعّل GitHub API لرفعها للمستودع)';
+          document.getElementById('elem-upload-status').textContent = 'GitHub غير مفعّل؛ أدخل رابط صورة أو فعّل GitHub API';
         }
       };
       reader.readAsDataURL(file);
@@ -900,6 +912,18 @@
       return { rawUrl, path: cleanPath };
     }
 
+    function closeElementEditor() {
+      const saveBtn = document.getElementById('elem-save-btn');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'حفظ التعديل';
+      }
+      pendingEdit = null;
+      pendingUploadFile = null;
+      pendingPreviewDataUrl = '';
+      document.getElementById('element-editor-modal').classList.add('hidden');
+    }
+
     async function saveElementEditor() {
       if (!pendingEdit) return;
       const saveBtn = document.getElementById('elem-save-btn');
@@ -911,12 +935,9 @@
           setByPath(siteData, pendingEdit.pathAr, document.getElementById('elem-val-ar').value);
           setByPath(siteData, pendingEdit.pathEn, document.getElementById('elem-val-en').value);
           await publishChangesNow(true);
+          closeElementEditor();
         } else if (pendingEdit.type === 'image') {
           let finalImageValue = document.getElementById('elem-img-url').value.trim();
-          if (!finalImageValue) {
-            showToast('يرجى إدخال رابط الصورة أو اختيار ملف.', 'error');
-            return;
-          }
 
           if (pendingUploadFile && isGitHubConfigured()) {
             const cleanFolder = (ghConfig.folder || 'uploads').replace(/^\/+|\/+$/g, '');
@@ -926,15 +947,19 @@
             const uploaded = await upsertFileToGitHub(repoPath, base64, `Upload image: ${repoPath}`);
             finalImageValue = `${uploaded.rawUrl}?v=${Date.now()}`;
             showToast('تم رفع الصورة إلى GitHub بنجاح.', 'success');
+          } else if (!finalImageValue) {
+            showToast('يرجى إدخال رابط الصورة أو تفعيل GitHub API لرفع الملف.', 'error');
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'حفظ التعديل';
+            return;
           }
 
           setByPath(siteData, pendingEdit.pathImg, finalImageValue);
           await publishChangesNow(true);
+          closeElementEditor();
         }
-        closeElementEditor();
       } catch (err) {
         showToast(`خطأ أثناء الحفظ: ${err.message}`, 'error');
-      } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = 'حفظ التعديل';
       }
@@ -944,7 +969,7 @@
       try {
         localStorage.setItem(KEY_DATA, JSON.stringify(siteData));
       } catch (err) {
-        showToast('تعذر الحفظ محلياً؛ قد يكون حجم الصورة المرفوعة كبيراً جداً.', 'error');
+        showToast('تعذر الحفظ محلياً في المتصفح.', 'error');
         return;
       }
       renderAll();
@@ -954,9 +979,9 @@
           const dataFile = (ghConfig.dataFile || 'cms-data.json').replace(/^\/+/, '');
           const b64 = utf8ToBase64(JSON.stringify(siteData, null, 2));
           await upsertFileToGitHub(dataFile, b64, `Update CMS data (${dataFile})`);
-          showToast('تم الحفظ محلياً ونشر التحديثات في GitHub.', 'success');
+          showToast('تم الحفظ ونشر التحديثات في GitHub.', 'success');
         } catch (err) {
-          showToast(`تم الحفظ محلياً، لكن فشل النشر في GitHub: ${err.message}`, 'error');
+          showToast(`تم الحفظ محلياً فقط، خطأ GitHub: ${err.message}`, 'error');
         }
       } else {
         showToast('تم حفظ التعديلات محلياً.', 'success');
@@ -1106,7 +1131,7 @@
               </div>
               <div>
                 <label class="block text-slate-300 font-bold mb-1">Repo (اسم المستودع)</label>
-                <input type="text" id="gh-repo" value="${escapeHtml(ghConfig.repo)}" required placeholder="my-repo" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                <input type="text" id="gh-repo" value="${escapeHtml(ghConfig.repo)}" required placeholder="wabsite" class="w-full px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
               </div>
               <div>
                 <label class="block text-slate-300 font-bold mb-1">Branch (الفرع)</label>
