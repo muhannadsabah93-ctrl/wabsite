@@ -136,12 +136,27 @@
 
   <!-- Footer -->
   <footer class="bg-[#0D1013] border-t border-white/10 py-10 mt-16">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-      <div class="flex items-center gap-3">
-        <div id="footer-logo-box" class="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0"></div>
-        <span id="footer-brand-name" class="font-bold text-white">معامل القالب للكونكريت</span>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div class="flex items-center gap-3">
+          <div id="footer-logo-box" class="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0"></div>
+          <div class="space-y-0.5 text-start">
+            <div id="footer-brand-name" class="font-bold text-white">معامل القالب للكونكريت</div>
+            <div data-cms-editable onclick="editSingleField('contact.phone', 'رقم الهاتف', 'ltr')" class="text-[#37B5BA] font-bold">
+              <span id="footer-phone-label">الهاتف:</span> <span id="footer-phone-val" dir="ltr">07730150888</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="footer-social-links" class="flex flex-wrap items-center gap-2.5"></div>
       </div>
-      <div id="footer-copyright">© معامل القالب للكونكريت. جميع الحقوق محفوظة.</div>
+
+      <div class="border-t border-white/5 pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+        <div id="footer-copyright">© معامل القالب للكونكريت. جميع الحقوق محفوظة.</div>
+        <button onclick="if(isLoggedIn){openFullSectionsDrawer('social');}else{handleCmsHeaderButton();}" class="text-[#37B5BA] hover:underline font-bold cursor-pointer">
+          إدارة الهاتف وصور روابط التواصل الاجتماعي
+        </button>
+      </div>
     </div>
   </footer>
 
@@ -182,11 +197,11 @@
       </div>
 
       <div id="elem-text-fields" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1">النص (عربي)</label>
+        <div id="elem-ar-wrap">
+          <label id="elem-ar-label" class="block text-xs font-bold text-slate-300 mb-1">النص (عربي)</label>
           <textarea id="elem-val-ar" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-sm"></textarea>
         </div>
-        <div>
+        <div id="elem-en-wrap">
           <label class="block text-xs font-bold text-slate-300 mb-1">النص (إنجليزي)</label>
           <textarea id="elem-val-en" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-[#111519] border border-white/15 text-white text-sm"></textarea>
         </div>
@@ -220,7 +235,7 @@
   <div id="sections-drawer-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-3xl bg-[#181D22] border border-white/15 rounded-2xl p-6 shadow-2xl space-y-5 my-8 max-h-[85vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-white/10 pb-3">
-        <h3 class="text-base font-extrabold text-white">إدارة العناصر والتبويبات والمستخدمين و Firebase</h3>
+        <h3 class="text-base font-extrabold text-white">إدارة العناصر والمعدات والتبويبات والتواصل والمستخدمين و Firebase</h3>
         <button type="button" onclick="closeFullSectionsDrawer()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 cursor-pointer">✕</button>
       </div>
 
@@ -228,7 +243,9 @@
         <button onclick="switchDrawerTab('projects')" id="dtab-projects" class="px-3.5 py-2 rounded-xl bg-[#127A7E] text-white text-xs font-bold cursor-pointer">المشاريع</button>
         <button onclick="switchDrawerTab('services')" id="dtab-services" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">الخدمات</button>
         <button onclick="switchDrawerTab('products')" id="dtab-products" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المنتجات</button>
+        <button onclick="switchDrawerTab('equipment')" id="dtab-equipment" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المعدات</button>
         <button onclick="switchDrawerTab('tabs')" id="dtab-tabs" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">التبويبات</button>
+        <button onclick="switchDrawerTab('social')" id="dtab-social" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">التواصل والاجتماعي</button>
         <button onclick="switchDrawerTab('users')" id="dtab-users" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">المسؤولون والمستخدمون</button>
         <button onclick="switchDrawerTab('firebase')" id="dtab-firebase" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">إعدادات Firebase</button>
         <button onclick="switchDrawerTab('auth')" id="dtab-auth" class="px-3.5 py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-bold cursor-pointer">رمز الدخول</button>
@@ -267,6 +284,14 @@
       </svg>`
     );
 
+    function makeSocialIconDataUrl(bgColor, letterOrSymbol) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="22" fill="${bgColor}"/>
+        <text x="48" y="54" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="38" font-weight="bold" text-anchor="middle" dominant-baseline="middle">${letterOrSymbol}</text>
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
     function getOfficialLogoSVG(className = 'w-full h-full') {
       return `
         <svg viewBox="0 0 500 620" class="${className}" xmlns="http://www.w3.org/2000/svg">
@@ -281,12 +306,19 @@
       `;
     }
 
-    const KEY_DATA = 'alqalab_site_data_v7';
+    const KEY_DATA = 'alqalab_site_data_v9';
     const KEY_AUTH = 'alqalab_site_auth_v7';
     const KEY_USERS = 'alqalab_site_users_v7';
     const KEY_SESSION = 'alqalab_site_logged_in_v7';
     const KEY_CURRENT_USER = 'alqalab_site_current_user_v7';
     const KEY_FB_CONFIG = 'alqalab_firebase_sdk_config_v1';
+
+    const DEFAULT_SOCIAL = [
+      { id: 'facebook', nameAr: 'فيسبوك', nameEn: 'Facebook', url: 'https://facebook.com', image: makeSocialIconDataUrl('#1877F2', 'f'), enabled: true },
+      { id: 'instagram', nameAr: 'إنستغرام', nameEn: 'Instagram', url: 'https://instagram.com', image: makeSocialIconDataUrl('#C13584', 'IG'), enabled: true },
+      { id: 'whatsapp', nameAr: 'واتساب', nameEn: 'WhatsApp', url: 'https://wa.me/9647730150888', image: makeSocialIconDataUrl('#25D366', 'W'), enabled: true },
+      { id: 'telegram', nameAr: 'تيليغرام', nameEn: 'Telegram', url: 'https://t.me', image: makeSocialIconDataUrl('#229ED9', 'T'), enabled: true }
+    ];
 
     const DEFAULT_DATA = {
       brandNameAr: 'معامل القالب للكونكريت',
@@ -339,9 +371,9 @@
       contact: {
         addressAr: 'معامل القالب للكونكريت — كربلاء / المواقع التشغيلية',
         addressEn: 'Al-Qalab Concrete Plants — Karbala',
-        phone: '+964 000 000 0000',
-        email: 'info@alqalab-concrete.example'
-      }
+        phone: '07730150888'
+      },
+      socialLinks: DEFAULT_SOCIAL
     };
 
     const DEFAULT_FB_CONFIG = {
@@ -402,12 +434,43 @@
       }
     }
 
+    function getDefaultSocialImageById(id) {
+      if (id === 'facebook') return makeSocialIconDataUrl('#1877F2', 'f');
+      if (id === 'instagram') return makeSocialIconDataUrl('#C13584', 'IG');
+      if (id === 'whatsapp') return makeSocialIconDataUrl('#25D366', 'W');
+      if (id === 'telegram') return makeSocialIconDataUrl('#229ED9', 'T');
+      return makeSocialIconDataUrl('#127A7E', '●');
+    }
+
+    function normalizeSocialLinks(rawSocial) {
+      if (!Array.isArray(rawSocial) || !rawSocial.length) {
+        return JSON.parse(JSON.stringify(DEFAULT_SOCIAL));
+      }
+      return rawSocial.map((item, idx) => {
+        const id = item.id || ('soc-' + idx);
+        return {
+          id,
+          nameAr: item.nameAr || item.name || 'منصة تواصل',
+          nameEn: item.nameEn || item.name || 'Social Link',
+          url: item.url || 'https://',
+          image: (item.image && String(item.image).trim()) ? String(item.image).trim() : getDefaultSocialImageById(id),
+          enabled: item.enabled !== false
+        };
+      });
+    }
+
     function normalizeSiteData(raw) {
       const merged = Object.assign({}, DEFAULT_DATA, raw || {});
       merged.home = Object.assign({}, DEFAULT_DATA.home, (raw && raw.home) || {});
       merged.about = Object.assign({}, DEFAULT_DATA.about, (raw && raw.about) || {});
       merged.quality = Object.assign({}, DEFAULT_DATA.quality, (raw && raw.quality) || {});
-      merged.contact = Object.assign({}, DEFAULT_DATA.contact, (raw && raw.contact) || {});
+      const rawContact = Object.assign({}, DEFAULT_DATA.contact, (raw && raw.contact) || {});
+      delete rawContact.email;
+      if (!rawContact.phone || rawContact.phone === '+964 000 000 0000') {
+        rawContact.phone = '07730150888';
+      }
+      merged.contact = rawContact;
+      merged.socialLinks = normalizeSocialLinks(raw && raw.socialLinks);
       merged.services = Array.isArray(merged.services) ? merged.services : DEFAULT_DATA.services;
       merged.products = Array.isArray(merged.products) ? merged.products : DEFAULT_DATA.products;
       merged.projects = Array.isArray(merged.projects) ? merged.projects : [];
@@ -557,6 +620,13 @@
       return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    function sanitizeUrl(url) {
+      const trimmed = String(url || '').trim();
+      if (!trimmed) return '#';
+      if (/^(https?:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
     function showToast(msg, type = 'info') {
       const c = document.getElementById('toast-container');
       const div = document.createElement('div');
@@ -586,6 +656,28 @@
       } else {
         el.innerHTML = getOfficialLogoSVG('w-full h-full');
       }
+    }
+
+    function renderSocialFooter() {
+      const box = document.getElementById('footer-social-links');
+      if (!box) return;
+      const list = (siteData.socialLinks || []).filter(item => item.enabled !== false && (item.url || '').trim());
+      if (!list.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = list.map((item, idx) => {
+        const label = escapeHtml(t(item.nameAr, item.nameEn));
+        const href = escapeHtml(sanitizeUrl(item.url));
+        const imgSrc = escapeHtml(item.image || getDefaultSocialImageById(item.id));
+        return `
+          <a href="${href}" target="_blank" rel="noopener noreferrer" title="${label}" aria-label="${label}"
+             onclick="if(document.body.classList.contains('edit-mode-active')){event.preventDefault();editSingleField('socialLinks[${idx}].url','رابط ${label}','ltr');}"
+             class="w-10 h-10 rounded-xl overflow-hidden bg-white/5 hover:scale-105 border border-white/15 hover:border-[#37B5BA] shadow-md transition flex items-center justify-center shrink-0">
+            <img src="${imgSrc}" alt="${label}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${escapeHtml(getDefaultSocialImageById(item.id))}';" />
+          </a>
+        `;
+      }).join('');
     }
 
     function renderTopTabs() {
@@ -711,18 +803,25 @@
       if (currentTab === 'equipment') {
         main.innerHTML = `
           <section class="max-w-6xl mx-auto px-4 py-12 space-y-8">
-            <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('المعدات والمعامل', 'Equipment & Plants'))}</h1>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              ${siteData.equipment.map((eq, idx) => `
-                <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden">
-                  <img data-cms-editable onclick="editImageField('equipment[${idx}].image', 'صورة المعدة')" src="${escapeHtml(eq.image || FALLBACK_IMG)}" alt="" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
-                  <div class="p-5 space-y-2">
-                    <h2 data-cms-editable onclick="editTextField('equipment[${idx}].titleAr', 'equipment[${idx}].titleEn', 'اسم المعدة')" class="text-lg font-extrabold text-white">${escapeHtml(t(eq.titleAr, eq.titleEn))}</h2>
-                    <p data-cms-editable onclick="editTextField('equipment[${idx}].descAr', 'equipment[${idx}].descEn', 'وصف المعدة')" class="text-xs sm:text-sm text-slate-300">${escapeHtml(t(eq.descAr, eq.descEn))}</p>
-                  </div>
-                </div>
-              `).join('')}
+            <div class="flex items-center justify-between gap-3">
+              <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('المعدات والمعامل', 'Equipment & Plants'))}</h1>
+              ${isLoggedIn ? `<button onclick="openFullSectionsDrawer('equipment')" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white text-xs font-extrabold cursor-pointer">+ إضافة معدة</button>` : ''}
             </div>
+            ${
+              !siteData.equipment.length
+                ? `<div class="bg-[#181D22] border border-dashed border-white/15 rounded-2xl p-8 text-center text-sm text-slate-400">${escapeHtml(t('لا توجد معدات مضافة بعد.', 'No equipment added yet.'))}</div>`
+                : `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${siteData.equipment.map((eq, idx) => `
+                      <div class="bg-[#181D22] border border-white/10 rounded-2xl overflow-hidden">
+                        <img data-cms-editable onclick="editImageField('equipment[${idx}].image', 'صورة المعدة')" src="${escapeHtml(eq.image || FALLBACK_IMG)}" alt="" class="w-full h-48 object-cover" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
+                        <div class="p-5 space-y-2">
+                          <h2 data-cms-editable onclick="editTextField('equipment[${idx}].titleAr', 'equipment[${idx}].titleEn', 'اسم المعدة')" class="text-lg font-extrabold text-white">${escapeHtml(t(eq.titleAr, eq.titleEn))}</h2>
+                          <p data-cms-editable onclick="editTextField('equipment[${idx}].descAr', 'equipment[${idx}].descEn', 'وصف المعدة')" class="text-xs sm:text-sm text-slate-300">${escapeHtml(t(eq.descAr, eq.descEn))}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>`
+            }
           </section>
         `;
         return;
@@ -748,15 +847,38 @@
       }
 
       if (currentTab === 'contact') {
+        const activeSocial = (siteData.socialLinks || []).filter(item => item.enabled !== false && (item.url || '').trim());
         main.innerHTML = `
           <section class="max-w-5xl mx-auto px-4 py-12 space-y-6">
             <h1 class="text-2xl sm:text-3xl font-black text-white">${escapeHtml(t('اتصل بنا', 'Contact Us'))}</h1>
-            <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-3 text-sm">
+            <div class="bg-[#181D22] border border-white/10 rounded-2xl p-6 space-y-4 text-sm">
               <div data-cms-editable onclick="editTextField('contact.addressAr', 'contact.addressEn', 'العنوان')" class="text-slate-200">
                 <strong class="text-[#37B5BA]">${escapeHtml(t('العنوان:', 'Address:'))}</strong> ${escapeHtml(t(siteData.contact.addressAr, siteData.contact.addressEn))}
               </div>
-              <div class="text-slate-200"><strong class="text-[#37B5BA]">${escapeHtml(t('الهاتف:', 'Phone:'))}</strong> <span dir="ltr">${escapeHtml(siteData.contact.phone)}</span></div>
-              <div class="text-slate-200"><strong class="text-[#37B5BA]">${escapeHtml(t('البريد:', 'Email:'))}</strong> ${escapeHtml(siteData.contact.email)}</div>
+              <div data-cms-editable onclick="editSingleField('contact.phone', 'رقم الهاتف', 'ltr')" class="text-slate-200">
+                <strong class="text-[#37B5BA]">${escapeHtml(t('الهاتف:', 'Phone:'))}</strong>
+                <a href="tel:${escapeHtml(siteData.contact.phone)}" dir="ltr" class="hover:text-[#37B5BA] font-bold">${escapeHtml(siteData.contact.phone)}</a>
+              </div>
+              ${
+                activeSocial.length
+                  ? `<div class="pt-2 border-t border-white/10 space-y-2.5">
+                      <div class="text-xs font-extrabold text-[#37B5BA]">${escapeHtml(t('روابط التواصل الاجتماعي', 'Social Links'))}</div>
+                      <div class="flex flex-wrap gap-2.5">
+                        ${activeSocial.map((s, idx) => {
+                          const label = escapeHtml(t(s.nameAr, s.nameEn));
+                          const imgSrc = escapeHtml(s.image || getDefaultSocialImageById(s.id));
+                          return `
+                            <a href="${escapeHtml(sanitizeUrl(s.url))}" target="_blank" rel="noopener noreferrer" title="${label}"
+                               onclick="if(document.body.classList.contains('edit-mode-active')){event.preventDefault();editSingleField('socialLinks[${idx}].url','رابط ${label}','ltr');}"
+                               class="w-10 h-10 rounded-xl overflow-hidden bg-white/5 hover:scale-105 border border-white/15 hover:border-[#37B5BA] transition flex items-center justify-center shrink-0">
+                              <img src="${imgSrc}" alt="${label}" class="w-full h-full object-cover" onerror="this.onerror=null;this.src='${escapeHtml(getDefaultSocialImageById(s.id))}';" />
+                            </a>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>`
+                  : ''
+              }
             </div>
           </section>
         `;
@@ -861,6 +983,22 @@
       cur[parts[parts.length - 1]] = val;
     }
 
+    function editSingleField(pathVal, label, dir = 'auto') {
+      if (!isLoggedIn) return;
+      pendingEdit = { type: 'single', pathVal };
+      pendingPreviewDataUrl = '';
+      document.getElementById('elem-modal-title').textContent = `تعديل: ${label}`;
+      document.getElementById('elem-text-fields').classList.remove('hidden');
+      document.getElementById('elem-image-fields').classList.add('hidden');
+      document.getElementById('elem-ar-wrap').classList.remove('hidden');
+      document.getElementById('elem-en-wrap').classList.add('hidden');
+      document.getElementById('elem-ar-label').textContent = label;
+      const inputAr = document.getElementById('elem-val-ar');
+      inputAr.dir = dir;
+      inputAr.value = getByPath(siteData, pathVal) || '';
+      document.getElementById('element-editor-modal').classList.remove('hidden');
+    }
+
     function editTextField(pathAr, pathEn, label) {
       if (!isLoggedIn) return;
       pendingEdit = { type: 'text', pathAr, pathEn };
@@ -868,7 +1006,12 @@
       document.getElementById('elem-modal-title').textContent = `تعديل: ${label}`;
       document.getElementById('elem-text-fields').classList.remove('hidden');
       document.getElementById('elem-image-fields').classList.add('hidden');
-      document.getElementById('elem-val-ar').value = getByPath(siteData, pathAr) || '';
+      document.getElementById('elem-ar-wrap').classList.remove('hidden');
+      document.getElementById('elem-en-wrap').classList.remove('hidden');
+      document.getElementById('elem-ar-label').textContent = 'النص (عربي)';
+      const inputAr = document.getElementById('elem-val-ar');
+      inputAr.dir = 'auto';
+      inputAr.value = getByPath(siteData, pathAr) || '';
       document.getElementById('elem-val-en').value = getByPath(siteData, pathEn) || '';
       document.getElementById('element-editor-modal').classList.remove('hidden');
     }
@@ -921,6 +1064,8 @@
         saveBtn.disabled = false;
         saveBtn.textContent = 'تطبيق التعديل';
       }
+      const inputAr = document.getElementById('elem-val-ar');
+      if (inputAr) inputAr.dir = 'auto';
       pendingEdit = null;
       pendingPreviewDataUrl = '';
       document.getElementById('element-editor-modal').classList.add('hidden');
@@ -933,7 +1078,9 @@
       saveBtn.textContent = 'جاري التطبيق...';
 
       try {
-        if (pendingEdit.type === 'text') {
+        if (pendingEdit.type === 'single') {
+          setByPath(siteData, pendingEdit.pathVal, document.getElementById('elem-val-ar').value.trim());
+        } else if (pendingEdit.type === 'text') {
           setByPath(siteData, pendingEdit.pathAr, document.getElementById('elem-val-ar').value);
           setByPath(siteData, pendingEdit.pathEn, document.getElementById('elem-val-en').value);
         } else if (pendingEdit.type === 'image') {
@@ -989,7 +1136,7 @@
 
     function switchDrawerTab(tab) {
       activeDrawerTab = tab;
-      ['projects', 'services', 'products', 'tabs', 'users', 'firebase', 'auth'].forEach(k => {
+      ['projects', 'services', 'products', 'equipment', 'tabs', 'social', 'users', 'firebase', 'auth'].forEach(k => {
         const btn = document.getElementById('dtab-' + k);
         if (btn) btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${k === tab ? 'bg-[#127A7E] text-white' : 'bg-white/5 text-slate-300'}`;
       });
@@ -1055,6 +1202,41 @@
             `).join('')}
           </div>
         `;
+      } else if (tab === 'equipment') {
+        area.innerHTML = `
+          <form onsubmit="addEquipmentItem(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3 text-xs">
+            <div class="text-xs font-extrabold text-[#37B5BA]">إضافة معدة جديدة</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="new-eq-ar" required placeholder="اسم المعدة (عربي، مثال: مضخة خرسانة 42 متر)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              <input type="text" id="new-eq-en" placeholder="اسم المعدة (إنجليزي)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="new-eq-img" placeholder="رابط الصورة (مثال: https://... أو 23.jpg)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              <label class="px-3 py-2 rounded-lg bg-[#127A7E]/25 hover:bg-[#127A7E]/40 border border-[#127A7E]/50 text-[#37B5BA] font-bold cursor-pointer flex items-center justify-center">
+                <span>اختيار صورة من الجهاز</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleNewEquipmentFilePick(event)" />
+              </label>
+            </div>
+            <input type="hidden" id="new-eq-file-data" value="" />
+            <span id="new-eq-file-status" class="block text-[11px] text-slate-400"></span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="new-eq-desc-ar" required placeholder="وصف المعدة (عربي)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              <input type="text" id="new-eq-desc-en" placeholder="وصف المعدة (إنجليزي)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer">+ إضافة معدة</button>
+          </form>
+          <div class="space-y-2">
+            ${siteData.equipment.map((eq, i) => `
+              <div class="flex items-center justify-between gap-2 bg-[#12161A] border border-white/10 rounded-xl px-4 py-2.5 text-xs">
+                <div class="flex items-center gap-2.5">
+                  <img src="${escapeHtml(eq.image || FALLBACK_IMG)}" alt="" class="w-10 h-10 rounded-lg object-cover shrink-0" onerror="this.onerror=null;this.src=FALLBACK_IMG;" />
+                  <span class="font-bold text-white">${escapeHtml(eq.titleAr)}</span>
+                </div>
+                <button onclick="deleteArrItem('equipment', ${i})" class="text-rose-400 font-bold cursor-pointer">حذف</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
       } else if (tab === 'tabs') {
         area.innerHTML = `
           <div class="space-y-2">
@@ -1067,6 +1249,68 @@
                 <button onclick="saveSingleTabLabel(${i})" class="px-3 py-1.5 rounded-lg bg-[#127A7E] text-white font-bold cursor-pointer">حفظ</button>
               </div>
             `).join('')}
+          </div>
+        `;
+      } else if (tab === 'social') {
+        area.innerHTML = `
+          <div class="space-y-4 text-xs">
+            <form onsubmit="savePhoneNumber(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
+              <div class="text-xs font-extrabold text-[#37B5BA]">تحديث رقم الهاتف</div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input type="text" id="drawer-phone-input" value="${escapeHtml(siteData.contact.phone || '07730150888')}" required dir="ltr" placeholder="07730150888" class="flex-1 px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white font-bold" />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer shrink-0">حفظ رقم الهاتف</button>
+              </div>
+            </form>
+
+            <form onsubmit="addSocialLink(event)" class="bg-[#12161A] border border-white/10 rounded-xl p-4 space-y-3">
+              <div class="text-xs font-extrabold text-[#37B5BA]">إضافة رابط تواصل اجتماعي جديد (بصورة)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="new-soc-ar" required placeholder="اسم المنصة (عربي، مثل: يوتيوب)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                <input type="text" id="new-soc-en" placeholder="اسم المنصة (إنجليزي، مثل: YouTube)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input type="text" id="new-soc-url" required dir="ltr" placeholder="https://..." class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                <input type="text" id="new-soc-img" dir="ltr" placeholder="رابط صورة الأيقونة (اختياري)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer">+ إضافة رابط</button>
+            </form>
+
+            <div class="space-y-2.5">
+              ${(siteData.socialLinks || []).map((s, i) => {
+                const imgSrc = escapeHtml(s.image || getDefaultSocialImageById(s.id));
+                return `
+                  <div class="bg-[#12161A] border border-white/10 rounded-xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5">
+                        <img src="${imgSrc}" alt="${escapeHtml(s.nameAr)}" class="w-9 h-9 rounded-lg object-cover border border-white/10 shrink-0" onerror="this.onerror=null;this.src='${escapeHtml(getDefaultSocialImageById(s.id))}';" />
+                        <label class="inline-flex items-center gap-2 font-bold text-white cursor-pointer">
+                          <input type="checkbox" id="soc-en-${i}" ${s.enabled !== false ? 'checked' : ''} class="w-4 h-4 accent-[#127A7E]" />
+                          <span>إظهار في أسفل الموقع</span>
+                        </label>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <label class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-[#37B5BA] font-bold cursor-pointer">
+                          رفع صورة
+                          <input type="file" accept="image/*" class="hidden" onchange="handleSocialItemFilePick(event, ${i})" />
+                        </label>
+                        <button type="button" onclick="deleteSocialLink(${i})" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">حذف</button>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input type="text" id="soc-ar-${i}" value="${escapeHtml(s.nameAr)}" placeholder="الاسم بالعربية" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white font-bold" />
+                      <input type="text" id="soc-en-name-${i}" value="${escapeHtml(s.nameEn || '')}" placeholder="Name in English" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input type="text" id="soc-url-${i}" value="${escapeHtml(s.url)}" dir="ltr" placeholder="https://..." class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                      <input type="text" id="soc-img-${i}" value="${(s.image || '').startsWith('data:') ? '' : escapeHtml(s.image || '')}" dir="ltr" placeholder="رابط الصورة (أو اتركه للرفع المحلي)" class="px-3 py-2 rounded-lg bg-[#181D22] border border-white/10 text-white" />
+                    </div>
+                    <div class="flex justify-end">
+                      <button type="button" onclick="saveSocialLinkItem(${i})" class="px-3.5 py-1.5 rounded-lg bg-[#127A7E] hover:bg-[#179499] text-white font-bold cursor-pointer">حفظ التعديلات</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
           </div>
         `;
       } else if (tab === 'users') {
@@ -1172,6 +1416,112 @@
           </form>
         `;
       }
+    }
+
+    function handleNewEquipmentFilePick(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('حجم الصورة أكبر من 1.5MB؛ يُفضّل ضغطها أو استخدام رابط مباشر.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('new-eq-file-data').value = ev.target.result || '';
+        document.getElementById('new-eq-file-status').textContent = 'تم تحميل صورة المعدة وجاهزة للإضافة';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function addEquipmentItem(e) {
+      e.preventDefault();
+      const titleAr = document.getElementById('new-eq-ar').value.trim();
+      const titleEn = document.getElementById('new-eq-en').value.trim() || titleAr;
+      const descAr = document.getElementById('new-eq-desc-ar').value.trim();
+      const descEn = document.getElementById('new-eq-desc-en').value.trim() || descAr;
+      const urlVal = document.getElementById('new-eq-img').value.trim();
+      const fileData = document.getElementById('new-eq-file-data').value.trim();
+      if (!titleAr || !descAr) return;
+
+      if (!Array.isArray(siteData.equipment)) siteData.equipment = [];
+      siteData.equipment.push({
+        id: 'eq-' + Date.now(),
+        titleAr,
+        titleEn,
+        descAr,
+        descEn,
+        image: urlVal || fileData || '23.jpg'
+      });
+      await publishChangesNow(isFirebaseConfigured());
+      switchDrawerTab('equipment');
+    }
+
+    async function savePhoneNumber(e) {
+      e.preventDefault();
+      const phoneVal = document.getElementById('drawer-phone-input').value.trim();
+      if (!phoneVal) return;
+      siteData.contact.phone = phoneVal;
+      delete siteData.contact.email;
+      await publishChangesNow(isFirebaseConfigured());
+    }
+
+    async function addSocialLink(e) {
+      e.preventDefault();
+      const nameAr = document.getElementById('new-soc-ar').value.trim();
+      const nameEn = document.getElementById('new-soc-en').value.trim() || nameAr;
+      const url = document.getElementById('new-soc-url').value.trim();
+      const imgInput = document.getElementById('new-soc-img').value.trim();
+      if (!nameAr || !url) return;
+      if (!Array.isArray(siteData.socialLinks)) siteData.socialLinks = [];
+      const id = 'soc-' + Date.now();
+      siteData.socialLinks.push({
+        id,
+        nameAr,
+        nameEn,
+        url,
+        image: imgInput || getDefaultSocialImageById(id),
+        enabled: true
+      });
+      await publishChangesNow(isFirebaseConfigured());
+      switchDrawerTab('social');
+    }
+
+    function handleSocialItemFilePick(e, idx) {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !siteData.socialLinks[idx]) return;
+      if (file.size > 1.5 * 1024 * 1024) {
+        showToast('حجم الصورة أكبر من 1.5MB؛ يُفضّل ضغطها أو استخدام رابط مباشر.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        siteData.socialLinks[idx].image = ev.target.result || getDefaultSocialImageById(siteData.socialLinks[idx].id);
+        publishChangesNow(isFirebaseConfigured());
+        switchDrawerTab('social');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveSocialLinkItem(idx) {
+      const item = siteData.socialLinks[idx];
+      if (!item) return;
+      item.enabled = document.getElementById('soc-en-' + idx).checked;
+      item.nameAr = document.getElementById('soc-ar-' + idx).value.trim() || item.nameAr;
+      item.nameEn = document.getElementById('soc-en-name-' + idx).value.trim() || item.nameAr;
+      item.url = document.getElementById('soc-url-' + idx).value.trim();
+      const imgUrlVal = document.getElementById('soc-img-' + idx).value.trim();
+      if (imgUrlVal) {
+        item.image = imgUrlVal;
+      } else if (!item.image) {
+        item.image = getDefaultSocialImageById(item.id);
+      }
+      await publishChangesNow(isFirebaseConfigured());
+    }
+
+    async function deleteSocialLink(idx) {
+      siteData.socialLinks.splice(idx, 1);
+      await publishChangesNow(isFirebaseConfigured());
+      switchDrawerTab('social');
     }
 
     function readFirebaseFormValues(forceEnabled = null) {
@@ -1337,7 +1687,10 @@
       document.getElementById('header-brand-name').textContent = t(siteData.brandNameAr, siteData.brandNameEn);
       document.getElementById('header-brand-sub').textContent = siteData.subNameEn || '';
       document.getElementById('footer-brand-name').textContent = t(siteData.brandNameAr, siteData.brandNameEn);
+      document.getElementById('footer-phone-label').textContent = t('الهاتف:', 'Phone:');
+      document.getElementById('footer-phone-val').textContent = siteData.contact?.phone || '07730150888';
       document.getElementById('footer-copyright').textContent = `© ${new Date().getFullYear()} ${t(siteData.brandNameAr, siteData.brandNameEn)}. جميع الحقوق محفوظة.`;
+      renderSocialFooter();
       renderTopTabs();
       renderPageContent();
     }
@@ -1354,6 +1707,7 @@
       closeLoginModal,
       handleCmsLogin,
       logoutCms,
+      editSingleField,
       editTextField,
       editImageField,
       updateElementImgPreview,
@@ -1364,6 +1718,13 @@
       openFullSectionsDrawer,
       closeFullSectionsDrawer,
       switchDrawerTab,
+      handleNewEquipmentFilePick,
+      addEquipmentItem,
+      savePhoneNumber,
+      addSocialLink,
+      handleSocialItemFilePick,
+      saveSocialLinkItem,
+      deleteSocialLink,
       saveFirebaseConfig,
       testFirebaseConnection,
       addCmsUser,
